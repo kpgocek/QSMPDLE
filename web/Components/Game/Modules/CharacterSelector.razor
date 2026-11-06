@@ -11,6 +11,10 @@
                aria-label="Guess a character" autocomplete="off" spellcheck="false"
                role="combobox" aria-autocomplete="list" aria-controls="character-suggestions"
                aria-expanded="@(HasSuggestions ? "true" : "false")"
+               aria-activedescendant="@(HasSuggestions ? $"character-suggestion-{ActiveSuggestionIndex}" : null)"
+               aria-label="Guess a character" autocomplete="off" spellcheck="false"
+               role="combobox" aria-autocomplete="list" aria-controls="character-suggestions"
+               aria-expanded="@(HasSuggestions ? "true" : "false")"
                aria-activedescendant="@(HasSuggestions ? $"character-suggestion-{ActiveSuggestionIndex}" : null)" />
     </div>
 
@@ -77,6 +81,8 @@
 
     private bool HasGuessedEveryMatch => Matches.Any();
 
+    private bool HasSuggestions => !IsDisabled && Suggestions.Any();
+
     private IReadOnlyList<CharacterLookup> Characters = [];
 
     protected override async Task OnParametersSetAsync()
@@ -133,6 +139,10 @@
 
             case "Enter":
                 await SelectAndGuess(suggestions[ActiveSuggestionIndex]);
+                break;
+
+            case "Escape":
+                SearchText = "";
                 break;
 
             default:
