@@ -37,17 +37,16 @@ public sealed class DailyScheduleService(
         if (firstDay > horizon)
             return 0;
 
-        var availableFrom = await database.Characters
+        var characterIds = await database.Characters
             .AsNoTracking()
-            .Select(character => new { character.Id, character.AvailableFrom })
-            .ToDictionaryAsync(character => character.Id, character => character.AvailableFrom, cancellationToken);
+            .Select(character => character.Id)
+            .ToListAsync(cancellationToken);
 
         var picks = DailySchedulePlanner.Plan(
-            availableFrom.Keys,
+            characterIds,
             history.ConvertAll(game => game.CharacterId),
             horizon - firstDay + 1,
-            seed: firstDay,
-            (id, offset) => availableFrom[id] is not { } from || from <= dayService.GetArchiveDate(firstDay + offset));
+            seed: firstDay);
 
         database.DailyGames.AddRange(picks.Select((characterId, offset) => new DailyGame
         {
