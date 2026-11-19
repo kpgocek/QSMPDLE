@@ -7,9 +7,7 @@ public class CharacterComparer(ICharacterStore CharacterStore) : ICharacterCompa
 {
     public async Task<GuessResult> CompareAsync(
         int targetId,
-        int guessedId,
-        IReadOnlySet<ClueGroup> activeClues,
-        CancellationToken cancellationToken = default)
+        int guessedId, CancellationToken cancellationToken = default)
     {
         var target = await CharacterStore.GetCharacterAsync(targetId, cancellationToken) ?? throw new ArgumentException("Guessed Id is not connected to character.", nameof(targetId));
         var guessed = await CharacterStore.GetCharacterAsync(guessedId, cancellationToken) ?? throw new ArgumentException("Guessed Id is not connected to character.", nameof(guessedId));
@@ -25,8 +23,8 @@ public class CharacterComparer(ICharacterStore CharacterStore) : ICharacterCompa
             Joined = CompareJoinDays(target, guessed),
             Affiliation = CompareAffiliations(target, guessed),
             Species = CompareSpecies(target, guessed),
-            QPhone = activeClues.Contains(ClueGroup.QPhone) ? CompareFlag(target.HasQPhone, guessed.HasQPhone) : null,
-            Award2026 = activeClues.Contains(ClueGroup.Award2026) ? CompareFlag(target.WonAward2026, guessed.WonAward2026) : null,
+            QPhone = CompareFlag(target.HasQPhone, guessed.HasQPhone),
+            Award2026 = CompareFlag(target.WonAward2026, guessed.WonAward2026),
         };
     }
 
@@ -72,6 +70,8 @@ public class CharacterComparer(ICharacterStore CharacterStore) : ICharacterCompa
             return ComparisonResult.Correct;
 
         // TARGET Has Affiliations
+        if (targetAffiliations.IsSubsetOf(guessedAffiliations))
+            return ComparisonResult.Partial;
         if (targetAffiliations.Overlaps(guessedAffiliations))
             return ComparisonResult.Partial;
 
@@ -127,7 +127,7 @@ public class CharacterComparer(ICharacterStore CharacterStore) : ICharacterCompa
         if (guessedPronouns.Contains("Any"))
             return ComparisonResult.Partial;
 
-        if (targetPronouns.SetEquals(guessedPronouns))
+        if (targetPronouns.IsSubsetOf(guessedPronouns))
             return ComparisonResult.Correct;
         if (targetPronouns.Overlaps(guessedPronouns))
             return ComparisonResult.Partial;
