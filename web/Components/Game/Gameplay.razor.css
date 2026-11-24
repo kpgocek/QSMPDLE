@@ -54,20 +54,20 @@
 .guess-error,
 ::deep .guess-error {
     margin: 0;
-    color: var(--text);
+    color: var(--white);
     text-align: center;
 }
 
 .success,
 ::deep .success {
     background: var(--correct);
-    color: var(--on-accent);
+    color: var(--black);
 }
 
 .failure,
 ::deep .failure {
     background: var(--wrong);
-    color: var(--on-wrong);
+    color: var(--white);
 }
 
 .guess-hint {
@@ -80,7 +80,6 @@
     font-size: .875rem;
     text-align: center;
     text-wrap: balance;
-    animation: reveal-row 300ms cubic-bezier(.2, .8, .2, 1);
 }
 
 .guess-hint a {
