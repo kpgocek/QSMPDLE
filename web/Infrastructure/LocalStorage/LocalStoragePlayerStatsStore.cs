@@ -9,22 +9,20 @@ public sealed class LocalStoragePlayerStatsStore(ILocalStorageService localStora
     private const string Key = "qsmpdle-player-stats";
 
     // Components of one page ask at once; a new visitor's first call must store the identity before the next one reads it.
-    private readonly SemaphoreSlim loadGate = new(1, 1);
+    private readonly SemaphoreSlim _loadGate = new(1, 1);
 
     public async Task<PlayerStats> LoadAsync()
     {
-        await loadGate.WaitAsync();
+        await _loadGate.WaitAsync();
         try
         {
             return await LoadOrCreateAsync();
         }
         finally
         {
-            loadGate.Release();
+            _loadGate.Release();
         }
     }
-
-    public async Task<Guid> GetPlayerIdAsync() => (await LoadAsync()).Id;
 
     private async Task<PlayerStats> LoadOrCreateAsync()
     {
@@ -33,10 +31,7 @@ public sealed class LocalStoragePlayerStatsStore(ILocalStorageService localStora
         {
             identity ??= new LocalPlayerIdentity();
             if (identity.Id == Guid.Empty)
-            {
                 identity.Id = Guid.NewGuid();
-            }
-
             identity.Version = PlayerStats.CurrentVersion;
 
             // Rewrite a missing or legacy PlayerStats object as identity-only data once, not on every read.
@@ -45,6 +40,8 @@ public sealed class LocalStoragePlayerStatsStore(ILocalStorageService localStora
 
         return new PlayerStats { Id = identity.Id, Version = identity.Version };
     }
+
+    public async Task<Guid> GetPlayerIdAsync() => (await LoadAsync()).Id;
 
     private sealed class LocalPlayerIdentity
     {
