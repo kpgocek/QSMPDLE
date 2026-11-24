@@ -1,36 +1,35 @@
 @page "/"
+@rendermode InteractiveServer
+
 @using MudBlazor
 @using QSMPDLE.Web.Components.Game
-@rendermode InteractiveServer
+@using QSMPDLE.Web.Features.Gameplay.Models
 
 <PageTitle>Daily Game - QSMPDLE</PageTitle>
 
-@if (!isGameLoaded)
+@if (!IsGameLoaded)
 {
-    <h2>
-        <MudSkeleton SkeletonType="SkeletonType.Text" Width="min(25rem, calc(100vw - 2rem))" Height="2.375rem"/>
-    </h2>
+    <h2><MudSkeleton SkeletonType="SkeletonType.Text" Width="min(25rem, calc(100vw - 2rem))" Height="2.375rem" /></h2>
 }
-else
+else 
 {
-    <h2>DAILY CHARACTER<span class="separator">|</span>#@dailyNumber.ToString("00")</h2>
+    <h2>DAILY CHARACTER<span class="separator">|</span>#@DailyNumber.ToString("00")</h2>
 }
 
-<Gameplay EntryPoint="EntryPoint.Daily" GameStateChanged="OnGameStateChange" GameLoaded="OnGameLoaded"/>
+<Gameplay EntryPoint="EntryPoint.Daily" GameStateChanged="OnGameStateChange" GameLoaded="OnGameLoaded" />
 
 @code {
-    private int dailyNumber;
-    private bool isGameLoaded;
+    private int DailyNumber = 0;
+    private bool IsGameLoaded = false;
 
     private async Task OnGameStateChange(GameState gameState)
     {
-        dailyNumber = gameState.Game.PuzzleId ?? 0;
+        DailyNumber = gameState.Game.PuzzleId ?? 0;
     }
 
     private async Task OnGameLoaded()
     {
-        isGameLoaded = true;
+        IsGameLoaded = true;
     }
-
 }
 
