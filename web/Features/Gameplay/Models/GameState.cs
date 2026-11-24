@@ -35,5 +35,16 @@ public sealed class GameState
         }
     }
 
+    [JsonIgnore]
+    public GameOutcome Outcome
+    {
+        get => IsWon ? GameOutcome.Won : IsLost ? GameOutcome.Lost : GameOutcome.InProgress;
+        set
+        {
+            IsWon = value == GameOutcome.Won;
+            IsLost = value == GameOutcome.Lost;
+        }
+    }
+
     public List<GuessResult> GuessesMade { get; set; } = [];
 }

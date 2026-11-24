@@ -4,19 +4,19 @@ using QSMPDLE.Web.Infrastructure.Persistence;
 
 namespace QSMPDLE.Web.Features.Gameplay.Services;
 
-public sealed class GameService(ICharacterStore characterStore, IDayService dayService) : IGameService
+public sealed class GameService(ICharacterStore CharacterStore, IDayService DayService) : IGameService
 {
     public async Task<GameState> StartDailyAsync(CancellationToken cancellationToken = default)
     {
-        var game = await StartGameForDayAsync(dayService.GetTodayDayNumber(), cancellationToken);
+        var game = await StartGameForDayAsync(DayService.GetTodayDayNumber(), cancellationToken);
 
         return CreateCanonicalState(game, EntryPoint.Daily);
     }
 
     public async Task<GameState> StartPracticeAsync(CancellationToken cancellationToken = default)
     {
-        var today = dayService.GetArchiveDate(dayService.GetTodayDayNumber());
-        var character = await characterStore.GetRandomCharacterAsync(today, cancellationToken);
+        var today = DayService.GetArchiveDate(DayService.GetTodayDayNumber());
+        var character = await CharacterStore.GetRandomCharacterAsync(today, cancellationToken);
 
         var game = new Game
         {
@@ -30,7 +30,7 @@ public sealed class GameService(ICharacterStore characterStore, IDayService dayS
             GameId = Guid.NewGuid(),
             SessionCategory = SessionCategory.Practice,
             EntryPoint = EntryPoint.Practice,
-            FirstEntryPoint = EntryPoint.Practice
+            FirstEntryPoint = EntryPoint.Practice,
         };
     }
 
@@ -43,9 +43,9 @@ public sealed class GameService(ICharacterStore characterStore, IDayService dayS
 
     private async Task<Game> StartGameForDayAsync(int dayNumber, CancellationToken cancellationToken = default)
     {
-        var character = await characterStore.GetCharacterForDayAsync(dayNumber, cancellationToken);
+        var character = await CharacterStore.GetCharacterForDayAsync(dayNumber, cancellationToken);
 
-        ArgumentNullException.ThrowIfNull(character);
+        ArgumentNullException.ThrowIfNull(character, nameof(character));
 
         return new Game
         {
@@ -61,6 +61,6 @@ public sealed class GameService(ICharacterStore characterStore, IDayService dayS
         GameId = Guid.NewGuid(),
         SessionCategory = SessionCategory.CanonicalPuzzle,
         EntryPoint = entryPoint,
-        FirstEntryPoint = entryPoint
+        FirstEntryPoint = entryPoint,
     };
 }
