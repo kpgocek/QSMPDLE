@@ -1,13 +1,12 @@
-@page "/player/settings"
+@page "/profile/settings"
+@rendermode InteractiveServer
+
 @using MudBlazor
 @using QSMPDLE.Web.Features.Personalization.Models
 @using QSMPDLE.Web.Features.Personalization.Services
-@rendermode InteractiveServer
 
 @inject IPreferencesService PreferencesService
 @inject ILogger<Settings> Logger
-@inject IGameplayAvailabilityService Availability
-@inject NavigationManager NavigationManager
 
 <PageTitle>Settings - QSMPDLE</PageTitle>
 
@@ -17,52 +16,8 @@
 
         <p class="setting-note">Saved in this browser only.</p>
 
-        @if (this.preferences is { } preferences)
+        @if (_preferences is { } preferences)
         {
-            <h4 id="theme-title">Theme</h4>
-            <MudRadioGroup T="string" Value="ColourTheme.Find(preferences.Theme).Id" ValueChanged="SetThemeAsync"
-                           aria-labelledby="theme-title" Class="setting">
-                <div class="selection">
-                    @* One radio group keeps a single selection; the sub-groups only split it visually. *@
-                    @foreach (var (groupId, title, themes) in ThemeGroups)
-                    {
-                        <div>
-                            <p id="@groupId" class="theme-group-title">@title</p>
-                            <div class="theme-group" role="group" aria-labelledby="@groupId">
-                                @foreach (var theme in themes)
-                                {
-                                    <MudRadio Value="theme.Id" Color="Color.Primary">
-                                        @* Each preview takes its colours from its own theme block. *@
-                                        <span class="theme-option" data-theme="@theme.Id">
-                                        <span class="swatches" aria-hidden="true">
-                                            <i></i><i></i><i></i>
-                                        </span>
-                                            @theme.Name
-                                    </span>
-                                    </MudRadio>
-                                }
-                            </div>
-                        </div>
-                    }
-                </div>
-            </MudRadioGroup>
-
-            <h4 id="clues-title">Clue colours</h4>
-            <MudRadioGroup T="bool" Value="preferences.ColourBlindClues" ValueChanged="SetColourBlindCluesAsync"
-                           aria-labelledby="clues-title" aria-describedby="clues-note">
-                <MudRadio Value="false" Color="Color.Primary">Theme colours</MudRadio>
-                <MudRadio Value="true" Color="Color.Primary">Colour-blind friendly</MudRadio>
-            </MudRadioGroup>
-            <p id="clues-note" class="setting-note">
-                Easier-to-tell-apart clue colours in every theme, and a pattern for each result.
-            </p>
-            @* Drawn from the live clue colours, so it shows whichever option is picked. *@
-            <div class="clue-preview setting" aria-hidden="true">
-                <span class="clue correct">Correct</span>
-                <span class="clue partial">Partial</span>
-                <span class="clue wrong">Wrong</span>
-            </div>
-
             <h4 id="motion-title">Motion</h4>
             <MudRadioGroup T="MotionPreference" Value="preferences.Motion" ValueChanged="SetMotionAsync"
                            aria-labelledby="motion-title">
@@ -75,54 +30,26 @@
 </WebPage>
 
 @code {
-
-    private static readonly (string Id, string Title, IReadOnlyList<ColourTheme> Themes)[] ThemeGroups =
-    [
-        ("theme-generic", "Generic", ColourTheme.Generic),
-        ("theme-character", "Character", ColourTheme.CharacterBased)
-    ];
-
-    private PlayerPreferences? preferences;
+    private PlayerPreferences? _preferences;
 
     // After the first render: preferences live in local storage, which prerendering can't reach.
-    // Until the new clues premiere, these pages are not announced, so a direct visit goes to the daily game.
-    protected override void OnInitialized()
-    {
-        if (!Availability.IsNewContentRevealed())
-        {
-            NavigationManager.NavigateTo("/", replace: true);
-        }
-    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)
             return;
 
-        preferences = await PreferencesService.GetAsync();
+        _preferences = await PreferencesService.GetAsync();
         StateHasChanged();
     }
 
-    private Task SetMotionAsync(MotionPreference motion)
-    {
-        return SaveAsync(preferences! with { Motion = motion });
-    }
-
-    private Task SetColourBlindCluesAsync(bool colourBlind)
-    {
-        return SaveAsync(preferences! with { ColourBlindClues = colourBlind });
-    }
-
-    private Task SetThemeAsync(string theme)
-    {
-        return SaveAsync(preferences! with { Theme = theme });
-    }
+    private Task SetMotionAsync(MotionPreference motion) => SaveAsync(_preferences! with { Motion = motion });
 
     private async Task SaveAsync(PlayerPreferences preferences)
     {
-        this.preferences = preferences;
+        _preferences = preferences;
         try
         {
-            this.preferences = await PreferencesService.SaveAsync(preferences);
+            _preferences = await PreferencesService.SaveAsync(preferences);
         }
         catch (Exception exception)
         {
@@ -130,5 +57,4 @@
             Logger.LogWarning(exception, "Preferences failed to save");
         }
     }
-
 }

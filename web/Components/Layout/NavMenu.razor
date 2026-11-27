@@ -1,11 +1,10 @@
 @rendermode InteractiveServer
-@using MudBlazor
-@using QSMPDLE.Web.Components.UX.Dialogs
 @implements IDisposable
+@using MudBlazor
+@using Microsoft.AspNetCore.Components.Routing
+@using QSMPDLE.Web.Components.UX.Dialogs
 @inject NavigationManager Nav
-@inject IDialogService DialogService
-@inject IDayService DayService
-@inject IGameplayAvailabilityService Availability
+@inject QSMPDLE.Web.Features.Gameplay.Services.IDayService DayService
 
 <header class="topbar">
     <div class="topbar-container" id="game-top">
@@ -15,49 +14,36 @@
         <div class="mobile-menu">
             <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Size="Size.Large"
                            OnClick="@ToggleMenu" aria-label="Toggle Menu"
-                           aria-expanded="@(isMenuOpen ? "true" : "false")" aria-controls="site-nav"/>
+                           aria-expanded="@(isMenuOpen ? "true" : "false")" aria-controls="site-nav" />
         </div>
 
         <nav id="site-nav" class="links @MenuVisibilityClass" aria-label="Main">
-            @if (IsRevealed)
+            <div class="links-row">
+                <a href="/" class="@(IsClassic ? "active" : null)" aria-current="@(IsClassic ? "true" : null)">Classic</a>
+
+                <span class="separator">•</span>
+
+                <NavLink href="/profile">
+                    Profile
+                </NavLink>
+            </div>
+
+            @if (IsProfile)
             {
-                <div class="links-row">
-                    <a href="/" class="@(IsClassic ? "active" : null)"
-                       aria-current="@(IsClassic ? "true" : null)">Classic</a>
-
-                    <span class="separator">•</span>
-
-                    <NavLink href="/hi-lo">
-                        Hi-Lo <span class="nav-new">New</span>
-                    </NavLink>
-
-                    <span class="separator">•</span>
-
-                    <NavLink href="/player">
+                <div class="links-row links-section">
+                    <NavLink href="/profile" Match="NavLinkMatch.All">
                         Player
                     </NavLink>
-                </div>
-            }
 
-            @if (IsHiLo)
-            {
-                <div class="links-row links-section">
-                    @* A dialog, because leaving the page would end the run. *@
-                    <button type="button" class="nav-profile-btn" @onclick="OpenHiLoRules">
-                        How to Play
-                    </button>
-                </div>
-            }
-            else if (IsPlayerPages)
-            {
-                <div class="links-row links-section">
-                    <NavLink href="/player" Match="NavLinkMatch.All">
-                        Profile
+                    <span class="separator">•</span>
+
+                    <NavLink href="/profile/stats">
+                        Stats
                     </NavLink>
 
                     <span class="separator">•</span>
 
-                    <NavLink href="/player/settings">
+                    <NavLink href="/profile/settings">
                         Settings
                     </NavLink>
                 </div>
@@ -97,55 +83,26 @@
 @code {
     private string ArchiveLink => DayService.GetYesterdayArchiveLink();
 
-    private bool IsRevealed => Availability.IsNewContentRevealed();
-
-    private bool IsHiLo => IsRevealed && IsAt("/hi-lo");
-
-    private bool IsPlayerPages => IsRevealed && IsAt("/player") || new Uri(Nav.Uri).AbsolutePath.StartsWith("/player/", StringComparison.OrdinalIgnoreCase);
+    private bool IsProfile => IsAt("/profile") || new Uri(Nav.Uri).AbsolutePath.StartsWith("/profile/", StringComparison.OrdinalIgnoreCase);
 
     // Every other page, such as the changelog, shows the Classic links.
-    private bool IsClassic => !IsHiLo && !IsPlayerPages;
+    private bool IsClassic => !IsProfile;
 
-    private bool IsAt(string path)
-    {
-        return new Uri(Nav.Uri).AbsolutePath.TrimEnd('/').Equals(path, StringComparison.OrdinalIgnoreCase);
-    }
+    private bool IsAt(string path) => new Uri(Nav.Uri).AbsolutePath.TrimEnd('/').Equals(path, StringComparison.OrdinalIgnoreCase);
 
-    private bool isMenuOpen;
+    private bool isMenuOpen = false;
 
     private string MenuVisibilityClass => isMenuOpen ? "show" : "hide";
 
-    protected override void OnInitialized()
-    {
-        Nav.LocationChanged += OnLocationChanged;
-    }
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
 
-    public void Dispose()
-    {
-        Nav.LocationChanged -= OnLocationChanged;
-    }
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
 
     // The menu outlives enhanced navigation, so it must redraw when the section changes.
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
-    {
-        _ = InvokeAsync(StateHasChanged);
-    }
-
-    private static readonly DialogOptions WideDialog = new()
-    {
-        MaxWidth = MaxWidth.Medium,
-        FullWidth = true,
-        CloseOnEscapeKey = true
-    };
-
-    private Task OpenHiLoRules()
-    {
-        return DialogService.ShowAsync<HiLoRulesDialog>("How to Play Hi-Lo", WideDialog);
-    }
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => _ = InvokeAsync(StateHasChanged);
 
     private void ToggleMenu()
     {
         isMenuOpen = !isMenuOpen;
     }
-
 }
