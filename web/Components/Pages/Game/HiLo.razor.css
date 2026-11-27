@@ -1,126 +1,66 @@
-/* Hi-Lo is a prediction panel rather than a lit board: solid raised panels with hairlines instead of the
-   game page's glass, and the choice set into the sentence it completes. */
+h2,
+::deep h2 {
+    margin-top: 2.75rem;
+}
 
-/* The portraits give up height on short screens, so the outcomes stay in view. --hilo-rest is everything
-   above and below them, from the top of the page to the bottom of the outcomes. */
+/* The portraits give up height on short screens, so the answers stay in view. --hilo-rest is everything
+   above and below them, from the top of the page to the bottom of the buttons. */
 .hilo {
     --hilo-width: min(28rem, calc(100vw - 2rem));
     --hilo-gap: 1rem;
-    --hilo-rest: 42.5rem;
+    --hilo-rest: 34rem;
     --hilo-portrait: min(calc((var(--hilo-width) - 1rem) / 2), max(6rem, calc(100svh - var(--hilo-rest))));
-    --hilo-ease: cubic-bezier(.16, 1, .3, 1);
-    /* When an answer's result shows: the "?" plate's flip ends here (see .hilo-reveal). */
-    --hilo-resolve: 630ms;
 
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
-    margin-top: 1.5rem;
+    margin-top: .5rem;
 }
 
-.hilo-label {
-    color: var(--text-muted);
-    font-size: .75rem;
-    font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-}
-
-/* Score on the left, the best it is chasing on the right. */
-.hilo-ticker {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: end;
-    column-gap: 1.5rem;
-    width: var(--hilo-width);
-    padding: .75rem 1rem .875rem;
-    border: .0625rem solid var(--line);
-    background: var(--raised);
-}
-
-.hilo-score {
-    display: flex;
-    flex-direction: column;
-    gap: .375rem;
+.hilo-score,
+.hilo-rules {
+    max-width: var(--hilo-width);
     margin: 0;
+    color: var(--text-muted);
+    text-align: center;
 }
 
-.hilo-points {
+.hilo-score strong {
     display: inline-block;
     color: var(--text);
-    font-family: "Bungee", sans-serif;
-    font-size: 2.5rem;
-    font-weight: 400;
-    line-height: .9;
     font-variant-numeric: tabular-nums;
 }
 
-/* Each point lands once the plate has turned. */
+/* Each point lands, the way the result headline does. */
 .hilo-scored {
-    animation: result-stamp 420ms var(--hilo-ease) var(--hilo-resolve) backwards;
-}
-
-.hilo-goal {
-    display: grid;
-    gap: .5rem;
-}
-
-.hilo-goal p {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    align-items: baseline;
-    gap: .375rem;
-    margin: 0;
-}
-
-.hilo-goal strong {
-    font-size: 1.125rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-}
-
-.hilo-goal-track {
-    height: .5rem;
-    overflow: hidden;
-    background: var(--surface-muted);
-}
-
-.hilo-goal-bar {
-    width: calc(var(--goal) * 1%);
-    height: 100%;
-    background: var(--primary);
-    transition: width 420ms var(--hilo-ease) var(--hilo-resolve), background-color 160ms ease var(--hilo-resolve);
-}
-
-.beaten .hilo-goal-bar {
-    background: var(--secondary);
+    animation: result-stamp 420ms cubic-bezier(.16, 1, .3, 1) 630ms backwards;
 }
 
 /* Lights once per run, then stays. */
 .hilo-new-best {
-    margin-right: auto;
+    display: inline-block;
+    margin-left: .25rem;
     color: var(--secondary);
     font-size: .75rem;
     font-weight: 800;
     letter-spacing: .08em;
     text-transform: uppercase;
-    animation: result-stamp 420ms var(--hilo-ease) var(--hilo-resolve) backwards;
+    animation: result-stamp 420ms cubic-bezier(.16, 1, .3, 1) 630ms backwards;
 }
 
-/* The round's pair and prompt are laid out as children of .hilo. */
+/* The round's heading and pair are laid out as children of .hilo. */
 .hilo-round {
     display: contents;
 }
 
-/* Reading order inside the pair: face and name, then the value. */
+/* Reading order inside the pair: face and name, then the category with its number. */
 .hilo-pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--hilo-gap);
     width: var(--hilo-width);
-    margin-top: 1.25rem;
+    margin-top: .5rem;
     animation: reveal-row 300ms cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -147,7 +87,7 @@
 
 /* From the centre of the right cell to the centre of the left one. */
 .hilo-pair.carried > :first-child img {
-    animation: hilo-carry 420ms var(--hilo-ease);
+    animation: hilo-carry 420ms cubic-bezier(.16, 1, .3, 1);
 }
 
 @keyframes hilo-carry {
@@ -160,7 +100,7 @@
     animation: overlay-enter 240ms ease-out 180ms backwards;
 }
 
-/* The new character's name and plate come in only once its portrait has mostly resolved. */
+/* The new character's name and question come in only once its portrait has mostly resolved. */
 .hilo-pair.carried > :nth-child(2) :is(.hilo-name, .hilo-value) {
     animation: overlay-enter 300ms ease-out 600ms backwards;
 }
@@ -177,7 +117,7 @@
 
 /* Dims as it is covered, so the slide reads as one portrait passing over another. */
 .hilo-covered img {
-    animation: hilo-dim 420ms var(--hilo-ease) forwards;
+    animation: hilo-dim 420ms cubic-bezier(.16, 1, .3, 1) forwards;
 }
 
 @keyframes hilo-dim {
@@ -255,22 +195,52 @@
     animation: soft-pulse 4s ease-in-out infinite;
 }
 
-/* The lights go down on the pair once the outcome has resolved, so the result is the only lit thing left. */
+/* The lights go down on the pair once the red tile has turned, so the result is the only lit thing left. */
 .hilo-pair.over img {
     filter: grayscale(.8) brightness(.65);
-    transition-delay: var(--hilo-resolve);
+    transition-delay: 630ms;
 }
 
-/* One line, so a long name can't push the outcomes off a phone screen; the prompt and the run-over line
-   carry the full names. */
 .hilo-name {
-    max-width: 100%;
     margin-top: .25rem;
-    overflow: hidden;
     font-size: clamp(1.0625rem, 4.8vw, 1.25rem);
     line-height: 1.2;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+}
+
+/* The one place the stat is named: both values below are of it. */
+.hilo-stat {
+    max-width: var(--hilo-width);
+    margin: 1rem 0 0;
+    padding: .125rem .625rem;
+    border-radius: .25rem;
+    color: var(--text);
+    font-size: .9375rem;
+    line-height: 1.4;
+    letter-spacing: .08em;
+    text-align: center;
+    text-transform: uppercase;
+    animation: hilo-stat-highlight 1.2s ease-out, hilo-stat-pop 420ms cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Holds the colour long enough to be read before it fades. */
+@keyframes hilo-stat-highlight {
+    0%, 60% {
+        background-color: var(--primary);
+        color: var(--black);
+    }
+}
+
+@keyframes hilo-stat-pop {
+    from {
+        transform: scale(.8);
+    }
+}
+
+/* Reduced motion drops the pop but keeps the colour, which marks the category and moves nothing. */
+:root[data-motion="reduced"] .hilo-stat {
+    animation: hilo-stat-highlight 1.2s ease-out;
+    animation-duration: 1.2s !important;
 }
 
 .hilo-value {
@@ -284,8 +254,8 @@
     min-height: 2.75rem;
     margin-top: auto;
     padding: .25rem .625rem;
-    border: .0625rem solid var(--line);
-    background: var(--raised);
+    border-radius: .75rem;
+    background: var(--surface-muted);
 
     font-size: 1.125rem;
     font-weight: 800;
@@ -295,244 +265,58 @@
 /* A beat after the answer, the "?" plate turns over into a result tile. */
 .hilo-reveal {
     position: absolute;
-    inset: -.0625rem;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: .5rem;
     padding: .25rem .625rem;
     border-radius: inherit;
-    animation: reveal-chip 380ms var(--hilo-ease) 250ms backwards;
+    animation: reveal-chip 380ms cubic-bezier(.16, 1, .3, 1) 250ms backwards;
 }
 
 .success {
     background: var(--correct);
-    color: var(--on-accent);
+    color: var(--black);
 }
 
 .failure {
     background: var(--wrong);
-    color: var(--on-wrong);
+    color: var(--white);
 }
 
-/* The prediction itself. The outcomes below complete its blank. The filled-in claim can run a line longer
-   than the question; three lines are kept free, so the outcomes don't move under the finger that pressed one. */
-.hilo-prompt {
-    display: grid;
-    place-content: center;
-    min-height: 3.9em;
-    width: var(--hilo-width);
-    margin: 1.25rem 0 0;
-    font-size: clamp(1.375rem, 6vw, 1.75rem);
-    font-weight: 800;
-    line-height: 1.3;
-    text-align: center;
-    text-wrap: balance;
-}
-
-.hilo-prompt:focus {
-    outline: none;
-}
-
-/* The category, named once, inside the claim. It flashes when the round's stat is new. */
-.hilo-stat {
-    padding: 0 .125em;
-    border-radius: .25rem;
-    background: transparent;
-    color: var(--primary);
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-    animation: hilo-stat-highlight 1.2s ease-out;
-}
-
-/* Holds the colour long enough to be read before it fades. */
-@keyframes hilo-stat-highlight {
-    0%, 80% {
-        background-color: var(--primary);
-        color: var(--on-accent);
-    }
-}
-
-:root[data-motion="reduced"] .hilo-stat {
-    animation-duration: 1.2s !important;
-}
-
-/* An underlined gap the size of a short answer, filled with the outcome once one is locked in. */
-.hilo-blank {
-    display: inline-block;
-    min-width: 5ch;
-    border-bottom: .1875rem solid var(--primary);
-    color: var(--primary);
-    line-height: 1.1;
-    vertical-align: baseline;
-}
-
-.hilo-blank.filled {
-    min-width: 0;
-    /* <ins> would underline twice. */
-    text-decoration: none;
-    animation: overlay-enter 200ms ease-out;
-    transition: color 160ms ease var(--hilo-resolve), border-color 160ms ease var(--hilo-resolve);
-}
-
-.hilo-blank.right {
-    border-color: var(--correct);
-    color: var(--correct);
-}
-
-/* A miss: as the plate turns, the true outcome replaces the call in place, so the sentence keeps its lines
-   and the outcomes below don't move. */
-.hilo-blank.wrong {
-    animation: hilo-swap-out 1ms linear var(--hilo-resolve) forwards;
-}
-
-.hilo-blank.truth {
-    border-color: var(--correct);
-    color: var(--correct);
-    animation: hilo-swap-in 300ms ease-out var(--hilo-resolve) backwards;
-}
-
-@keyframes hilo-swap-out {
-    to {
-        display: none;
-    }
-}
-
-@keyframes hilo-swap-in {
-    from {
-        display: none;
-        opacity: 0;
-    }
-}
-
-/* The outcomes, or the end of the run, as wide as the pair. */
+/* The answers, or the end of the run, as wide as the pair. */
 .hilo-ask {
     display: grid;
     gap: .5rem;
     width: var(--hilo-width);
-    margin-top: 1.25rem;
+    margin-top: 1rem;
 }
 
-.hilo-outcomes {
+/* Three equal columns, so an answer keeps its place whatever the words are. */
+.hilo-buttons {
     display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: .5rem;
 }
 
-/* Each outcome is a bar that fills from the left when it is locked in, like a vote landing. */
-.hilo-outcome {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: .75rem;
-    width: 100%;
-    min-height: 3.25rem;
-    padding: .5rem 1rem;
-    overflow: hidden;
-    border: .125rem solid var(--panel-edge);
-    background: var(--raised);
-    color: var(--text);
-    font: inherit;
-    font-size: 1.125rem;
-    font-weight: 800;
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+.hilo-buttons ::deep .mud-button-root {
+    min-width: 0;
+    min-height: 3rem;
+    padding-inline: .25rem;
+    transition: opacity 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
-.hilo-outcome::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--primary);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 250ms var(--hilo-ease), background-color 160ms ease;
-}
-
-.hilo-outcome:hover {
-    border-color: var(--primary);
-    background: color-mix(in srgb, var(--primary) 10%, var(--raised));
-}
-
-.hilo-outcome:active {
-    background: color-mix(in srgb, var(--primary) 18%, var(--raised));
-}
-
-.hilo-outcome ::deep .hilo-outcome-icon {
-    flex: none;
-    color: var(--primary);
-    transition: color 160ms ease;
-}
-
-.hilo-outcome ::deep .hilo-outcome-result {
-    flex: none;
-    margin-left: auto;
-    animation: reveal-chip 380ms var(--hilo-ease) 250ms backwards;
-}
-
-/* Locked in: the bar fills, then takes the result's colour as the plate turns. */
-.hilo-outcome.chosen {
-    border-color: var(--primary);
-    color: var(--on-accent);
+/* Waiting for the next round: still focusable, so the pressed button keeps focus. */
+.hilo-buttons ::deep :is(.hilo-waiting, .hilo-chosen) {
     cursor: default;
 }
 
-.hilo-outcome.chosen::before {
-    transform: scaleX(1);
-}
-
-.hilo-outcome.chosen ::deep .hilo-outcome-icon {
-    color: inherit;
-}
-
-.hilo-outcome.right {
-    border-color: var(--correct);
-    transition-delay: var(--hilo-resolve);
-}
-
-.hilo-outcome.right::before {
-    background: var(--correct);
-    transition-delay: 0ms, var(--hilo-resolve);
-}
-
-.hilo-outcome.wrong {
-    border-color: var(--wrong);
-    color: var(--on-wrong);
-    transition-delay: var(--hilo-resolve);
-}
-
-.hilo-outcome.wrong::before {
-    background: var(--wrong);
-    transition-delay: 0ms, var(--hilo-resolve);
-}
-
-/* After a miss, the outcome that was true. */
-.hilo-outcome.actual {
-    border-color: var(--correct);
-    cursor: default;
-    transition-delay: var(--hilo-resolve);
-}
-
-.hilo-outcome.actual ::deep .hilo-outcome-result {
-    color: var(--correct);
-}
-
-/* Waiting for the next round: still focusable, so the pressed one keeps focus. */
-.hilo-outcome.waiting {
+.hilo-buttons ::deep .hilo-waiting {
     opacity: .45;
-    cursor: default;
 }
 
-.hilo-outcome:is(.chosen, .actual, .waiting):hover {
-    background: var(--raised);
-}
-
-/* The run-over section takes the outcomes' place once both have been seen resolved. */
+/* The run-over section takes the buttons' place once the red tile has turned. */
 .hilo-leaving,
 .hilo-over {
     grid-area: 1 / 1;
@@ -540,16 +324,17 @@
 
 .hilo-leaving {
     align-self: start;
-    animation: hilo-fade-out 200ms ease-in 1500ms forwards;
+    animation: hilo-fade-out 180ms ease-in 450ms forwards;
 }
 
+/* Comes in once the red tile has turned over. */
 .hilo-over {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: .5rem;
     text-align: center;
-    animation: reveal-row 300ms cubic-bezier(.2, .8, .2, 1) 1650ms backwards;
+    animation: reveal-row 300ms cubic-bezier(.2, .8, .2, 1) 630ms backwards;
 }
 
 .hilo-over:focus {
@@ -563,7 +348,7 @@
     font-size: clamp(2.5rem, 11vw, 3.5rem);
     font-weight: 400;
     line-height: 1;
-    animation: result-stamp 420ms var(--hilo-ease) 1650ms backwards;
+    animation: result-stamp 420ms cubic-bezier(.16, 1, .3, 1) 630ms backwards;
 }
 
 .hilo-over p {
@@ -589,18 +374,15 @@
 }
 
 .hilo-rules {
-    max-width: var(--hilo-width);
-    margin: 1rem 0 0;
-    color: var(--text-muted);
+    margin-top: 1rem;
     font-size: .875rem;
-    text-align: center;
     text-wrap: balance;
 }
 
-/* As tall as the ticker, the pair, the prompt and the outcomes, so the rules under it do not jump. */
+/* As tall as the score, the pair and the question, so the rules under it do not jump. */
 .hilo-loading {
     width: var(--hilo-width);
-    height: calc(var(--hilo-portrait) + 30.75rem);
+    height: calc(var(--hilo-portrait) + 17.75rem);
 }
 
 .hilo-error {
@@ -609,32 +391,27 @@
     align-items: center;
     gap: 1rem;
     margin: 0;
-    color: var(--text-muted);
     text-align: center;
 }
 
-/* The logo and the nav rows are taller here. */
+/* The logo is taller here. */
 @media (min-width: 30rem) {
     .hilo {
-        --hilo-rest: 46.5rem;
-    }
-
-    .hilo-loading {
-        height: calc(var(--hilo-portrait) + 31.75rem);
+        --hilo-rest: 37rem;
     }
 }
 
-/* A phone on its side, or a zoomed desktop: the pair on one side, the prediction on the other. */
+/* A phone on its side, or a zoomed desktop: the pair and its answers share one screen next to each other. */
 @media (max-height: 30rem) and (min-width: 40rem) {
     .hilo {
         --hilo-width: min(28rem, calc(50vw - 2rem));
-        --hilo-rest: 11rem;
+        --hilo-rest: 10rem;
 
         display: grid;
         grid-template-columns: auto auto;
         grid-template-areas:
-            "ticker ticker"
-            "pair prompt"
+            "score score"
+            "stat ask"
             "pair ask"
             "rules rules";
         justify-content: center;
@@ -642,31 +419,20 @@
         column-gap: 2rem;
     }
 
-    .hilo-ticker {
-        grid-area: ticker;
+    .hilo-stat {
+        grid-area: stat;
         justify-self: center;
-        width: min(40rem, calc(100vw - 2rem));
-        padding-block: .5rem;
-    }
-
-    .hilo-points {
-        font-size: 1.75rem;
     }
 
     .hilo-pair {
         grid-area: pair;
     }
 
-    .hilo-prompt {
-        grid-area: prompt;
-        font-size: 1.25rem;
-    }
-
     .hilo-ask {
         grid-area: ask;
-        align-self: start;
     }
 
+    .hilo-score,
     .hilo-rules,
     .hilo-loading,
     .hilo-error {
@@ -685,16 +451,12 @@
         --hilo-gap: .5rem;
     }
 
-    .hilo-ticker {
-        grid-template-columns: minmax(0, 1fr);
-        row-gap: .75rem;
-    }
-
     .hilo-value {
         padding-inline: 0;
         font-size: .875rem;
     }
 
+    .hilo-buttons,
     .hilo-over-actions {
         grid-template-columns: minmax(0, 1fr);
     }
