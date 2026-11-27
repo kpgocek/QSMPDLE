@@ -10,15 +10,14 @@ public static class CssHelper
         return result switch
         {
             ComparisonResult.Correct => Color.Success,
+            ComparisonResult.Partial => Color.Warning,
             ComparisonResult.Wrong => Color.Error,
 
-            // Direction clues share --partial with partial matches, as their board tiles do.
-            ComparisonResult.Partial or
-                ComparisonResult.Earlier or
+            ComparisonResult.Earlier or
                 ComparisonResult.Later or
                 ComparisonResult.More or
                 ComparisonResult.Less
-                => Color.Warning,
+                => Color.Primary,
 
             _ => Color.Default
         };
