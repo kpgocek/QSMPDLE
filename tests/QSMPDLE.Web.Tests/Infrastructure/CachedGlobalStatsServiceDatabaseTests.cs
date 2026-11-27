@@ -96,6 +96,23 @@ public sealed class CachedGlobalStatsServiceDatabaseTests : IAsyncLifetime
         (await scores.GetBestScoreAsync(player)).Should().Be(10);
     }
 
+    [Fact]
+    public async Task RecordScoreAsync_LowerScore_NeverReplacesTheBest()
+    {
+        var scores = new DatabaseHiLoScoreStore(new TestDbContextFactory(options));
+        var player = Guid.NewGuid();
+
+        await scores.RecordScoreAsync(player, 9);
+        await scores.RecordScoreAsync(player, 4);
+        await scores.RecordScoreAsync(Guid.NewGuid(), 6);
+
+        (await scores.GetBestScoreAsync(player)).Should().Be(9, "a lower score must not replace the best");
+        (await scores.GetBestScoreAsync(Guid.NewGuid())).Should().Be(0);
+
+        await scores.RecordScoreAsync(player, 10);
+        (await scores.GetBestScoreAsync(player)).Should().Be(10);
+    }
+
     private static GameSession Guessed(int target, params int[] guessedCharacterIds)
     {
         var session = Session(Guid.NewGuid(), SessionCategory.CanonicalPuzzle, false);

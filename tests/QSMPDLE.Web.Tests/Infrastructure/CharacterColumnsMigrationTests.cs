@@ -19,7 +19,7 @@ public sealed class CharacterColumnsMigrationTests : IAsyncLifetime
     private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:18").Build();
     private DbContextOptions<ApplicationDbContext> options = null!;
 
-    public async ValueTask InitializeAsync()
+    public async Task InitializeAsync()
     {
         await container.StartAsync();
         options = new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -29,14 +29,14 @@ public sealed class CharacterColumnsMigrationTests : IAsyncLifetime
         await using var database = new ApplicationDbContext(options);
         await database.GetService<IMigrator>().MigrateAsync(MigrationBeforeTextArrays);
         await database.Database.ExecuteSqlRawAsync($"""
-                                                    INSERT INTO "Characters" (name, aliases, pronouns, languages, affiliations, species, icon_url, page_url)
-                                                    VALUES ('YoungMulti', '["Michał Rychlik"]', '["He/Him"]', 1, '["The Federation","Polish Hussars"]', '["Human"]', '{PortraitFolder}', '{WikiUrl}'),
-                                                           ('Wuant', '', '[]', 1, '[]', '["Unknown"]', '558b8e22624a4a1c82aca2136f8f723d', 'https://qsmp.fandom.com/wiki/Wuant');
-                                                    """);
+            INSERT INTO "Characters" (name, aliases, pronouns, languages, affiliations, species, icon_url, page_url)
+            VALUES ('YoungMulti', '["Michał Rychlik"]', '["He/Him"]', 1, '["The Federation","Polish Hussars"]', '["Human"]', '{PortraitFolder}', '{WikiUrl}'),
+                   ('Wuant', '', '[]', 1, '[]', '["Unknown"]', '558b8e22624a4a1c82aca2136f8f723d', 'https://qsmp.fandom.com/wiki/Wuant');
+            """);
         await database.Database.MigrateAsync();
     }
 
-    public ValueTask DisposeAsync() => container.DisposeAsync();
+    public Task DisposeAsync() => container.DisposeAsync().AsTask();
 
     [Fact]
     public async Task Migrate_JsonListColumns_ConvertToTextArrays()
@@ -85,13 +85,11 @@ public sealed class CharacterColumnsMigrationTests : IAsyncLifetime
     {
         await using var database = new ApplicationDbContext(options);
         await database.GetService<IMigrator>().MigrateAsync(MigrationBeforePhoneNumber);
-        await database.Database.ExecuteSqlRawAsync(
-            """UPDATE "Characters" SET phone_numbers = ARRAY[768, 317] WHERE name = 'YoungMulti';""");
+        await database.Database.ExecuteSqlRawAsync("""UPDATE "Characters" SET phone_numbers = ARRAY[768, 317] WHERE name = 'YoungMulti';""");
 
         await database.Database.MigrateAsync();
 
-        var phoneNumbers =
-            await database.Characters.AsNoTracking().ToDictionaryAsync(ch => ch.Name, ch => ch.PhoneNumber);
+        var phoneNumbers = await database.Characters.AsNoTracking().ToDictionaryAsync(ch => ch.Name, ch => ch.PhoneNumber);
         phoneNumbers["YoungMulti"].Should().Be(768);
         phoneNumbers["Wuant"].Should().BeNull();
     }
