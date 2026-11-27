@@ -27,12 +27,6 @@
                 <NavLink href="/hi-lo">
                     Hi-Lo <span class="nav-new">New</span>
                 </NavLink>
-
-                <span class="separator">•</span>
-
-                <NavLink href="/profile">
-                    Profile
-                </NavLink>
             </div>
 
             @if (IsHiLo)
@@ -42,26 +36,6 @@
                     <button type="button" class="nav-profile-btn" @onclick="OpenHiLoRules">
                         How to Play
                     </button>
-                </div>
-            }
-            else if (IsProfile)
-            {
-                <div class="links-row links-section">
-                    <NavLink href="/profile" Match="NavLinkMatch.All">
-                        Player
-                    </NavLink>
-
-                    <span class="separator">•</span>
-
-                    <NavLink href="/profile/stats">
-                        Stats
-                    </NavLink>
-
-                    <span class="separator">•</span>
-
-                    <NavLink href="/profile/settings">
-                        Settings
-                    </NavLink>
                 </div>
             }
             else
@@ -88,6 +62,12 @@
                     <NavLink href="/how-to-play">
                         How to Play
                     </NavLink>
+
+                    <span class="separator">•</span>
+
+                    <button type="button" class="nav-profile-btn" @onclick="OpenProfile">
+                        Player Stats
+                    </button>
                 </div>
             }
 
@@ -101,10 +81,8 @@
 
     private bool IsHiLo => IsAt("/hi-lo");
 
-    private bool IsProfile => IsAt("/profile") || new Uri(Nav.Uri).AbsolutePath.StartsWith("/profile/", StringComparison.OrdinalIgnoreCase);
-
     // Every other page, such as the changelog, shows the Classic links.
-    private bool IsClassic => !IsHiLo && !IsProfile;
+    private bool IsClassic => !IsHiLo;
 
     private bool IsAt(string path) => new Uri(Nav.Uri).AbsolutePath.TrimEnd('/').Equals(path, StringComparison.OrdinalIgnoreCase);
 
@@ -125,6 +103,8 @@
         FullWidth = true,
         CloseOnEscapeKey = true,
     };
+
+    private Task OpenProfile() => DialogService.ShowAsync<PlayerProfileDialog>("Player Profile", WideDialog);
 
     private Task OpenHiLoRules() => DialogService.ShowAsync<HiLoRulesDialog>("How to Play Hi-Lo", WideDialog);
 
