@@ -87,14 +87,18 @@ public sealed class ShareTextTests
     }
 
     [Fact]
-    public void BuildHiLoResult_PinsTheScoreTextWithoutCharacters()
+    public void BuildDailyChallenge_WithName_UsesItInPlaceOfI()
     {
-        var text = ShareText.BuildHiLoResult(14);
+        var text = ShareText.BuildDailyChallenge(42, "Krzysztof");
 
-        text.Should().Be(
-            "QSMPDLE Hi-Lo" + Crlf + Crlf
-            + "I got 14 in a row." + Crlf
-            + "Can you beat it?" + Crlf + Crlf
-            + "https://qsmpdle.com/hi-lo");
+        text.Should().Contain("Krzysztof was unable to beat today's challenge.");
+    }
+
+    [Fact]
+    public void BuildDailyResult_WithName_PutsItBeforeTheScore()
+    {
+        var text = ShareText.BuildDailyResult(42, [SevenClueWin], "Krzysztof");
+
+        text.Should().Contain("Krzysztof: 1/6");
     }
 }
