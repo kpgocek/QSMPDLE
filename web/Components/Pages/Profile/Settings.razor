@@ -1,4 +1,4 @@
-@page "/profile/settings"
+@page "/player/settings"
 @using MudBlazor
 @using QSMPDLE.Web.Features.Personalization.Models
 @using QSMPDLE.Web.Features.Personalization.Services
@@ -45,6 +45,22 @@
                 </div>
             </MudRadioGroup>
 
+            <h4 id="clues-title">Clue colours</h4>
+            <MudRadioGroup T="bool" Value="preferences.ColourBlindClues" ValueChanged="SetColourBlindCluesAsync"
+                           aria-labelledby="clues-title" aria-describedby="clues-note">
+                <MudRadio Value="false" Color="Color.Primary">Theme colours</MudRadio>
+                <MudRadio Value="true" Color="Color.Primary">Colour-blind friendly</MudRadio>
+            </MudRadioGroup>
+            <p id="clues-note" class="setting-note">
+                Easier-to-tell-apart clue colours in every theme, and a pattern for each result.
+            </p>
+            @* Drawn from the live clue colours, so it shows whichever option is picked. *@
+            <div class="clue-preview setting" aria-hidden="true">
+                <span class="clue correct">Correct</span>
+                <span class="clue partial">Partial</span>
+                <span class="clue wrong">Wrong</span>
+            </div>
+
             <h4 id="motion-title">Motion</h4>
             <MudRadioGroup T="MotionPreference" Value="preferences.Motion" ValueChanged="SetMotionAsync"
                            aria-labelledby="motion-title">
@@ -78,6 +94,11 @@
     private Task SetMotionAsync(MotionPreference motion)
     {
         return SaveAsync(preferences! with { Motion = motion });
+    }
+
+    private Task SetColourBlindCluesAsync(bool colourBlind)
+    {
+        return SaveAsync(preferences! with { ColourBlindClues = colourBlind });
     }
 
     private Task SetThemeAsync(string theme)

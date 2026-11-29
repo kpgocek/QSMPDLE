@@ -50,7 +50,4 @@ public static class QsmpdleTheme
             Overline = { FontFamily = BodyFont }
         }
     };
-
-    // CSS variables, so the graphs follow the player's colour theme (wwwroot/css/themes.css).
-    public static readonly string[] ChartPalette = ["var(--chart)"];
 }

@@ -7,7 +7,6 @@
 .swatches {
     display: inline-flex;
     padding: .25rem;
-    border-radius: .375rem;
     /* --raised, not --background, so the background dot stays visible. */
     background: var(--raised);
     box-shadow: inset 0 0 0 .0625rem var(--line);
@@ -81,4 +80,32 @@ h4 {
     margin: 0 0 .25rem;
     font-size: 1rem;
     font-weight: 800;
+}
+
+/* Small copies of the guess tiles, in whatever clue colours and textures are in use. */
+.clue-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.clue {
+    padding: .5rem .875rem;
+    border-radius: .75rem;
+    color: var(--on-accent);
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+.clue.correct {
+    background: var(--texture-correct, none) var(--correct);
+}
+
+.clue.partial {
+    background: var(--texture-partial, none) var(--partial);
+}
+
+.clue.wrong {
+    background: var(--texture-wrong, none) var(--wrong);
+    color: var(--on-wrong);
 }

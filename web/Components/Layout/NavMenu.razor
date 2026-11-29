@@ -30,9 +30,9 @@
 
                 <span class="separator">•</span>
 
-                <NavLink href="/profile">
-                    Profile
-                </NavLink>
+                <NavLink href="/player">
+                    Player
+                </NavLink>  
             </div>
 
             @if (IsHiLo)
@@ -44,22 +44,16 @@
                     </button>
                 </div>
             }
-            else if (IsProfile)
+            else if (IsPlayerPages)
             {
                 <div class="links-row links-section">
-                    <NavLink href="/profile" Match="NavLinkMatch.All">
-                        Player
+                    <NavLink href="/player" Match="NavLinkMatch.All">
+                        Profile
                     </NavLink>
 
                     <span class="separator">•</span>
 
-                    <NavLink href="/profile/stats">
-                        Stats
-                    </NavLink>
-
-                    <span class="separator">•</span>
-
-                    <NavLink href="/profile/settings">
+                    <NavLink href="/player/settings">
                         Settings
                     </NavLink>
                 </div>
@@ -101,10 +95,10 @@
 
     private bool IsHiLo => IsAt("/hi-lo");
 
-    private bool IsProfile => IsAt("/profile") || new Uri(Nav.Uri).AbsolutePath.StartsWith("/profile/", StringComparison.OrdinalIgnoreCase);
+    private bool IsPlayerPages => IsAt("/player") || new Uri(Nav.Uri).AbsolutePath.StartsWith("/player/", StringComparison.OrdinalIgnoreCase);
 
     // Every other page, such as the changelog, shows the Classic links.
-    private bool IsClassic => !IsHiLo && !IsProfile;
+    private bool IsClassic => !IsHiLo && !IsPlayerPages;
 
     private bool IsAt(string path)
     {

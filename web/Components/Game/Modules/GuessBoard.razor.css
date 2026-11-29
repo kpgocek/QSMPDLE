@@ -207,19 +207,19 @@
 }
 
 .result-correct .tile-face {
-    background: var(--correct);
+    background: var(--texture-correct, none) var(--correct);
 }
 
 .result-partial .tile-face {
-    background: var(--partial);
+    background: var(--texture-partial, none) var(--partial);
 }
 
 .result-direction .tile-face {
-    background: var(--partial);
+    background: var(--texture-partial, none) var(--partial);
 }
 
 .result-wrong .tile-face {
-    background: var(--wrong);
+    background: var(--texture-wrong, none) var(--wrong);
     color: var(--on-wrong);
 }
 

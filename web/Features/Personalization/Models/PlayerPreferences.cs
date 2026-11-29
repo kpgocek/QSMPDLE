@@ -20,6 +20,10 @@ public sealed record PlayerPreferences
 
     [JsonPropertyName("avatar")] public int? AvatarCharacterId { get; init; }
 
+    /// <summary>Swaps the clue colours for a colour-blind safe set and adds a texture per result, in every theme.</summary>
+    [JsonPropertyName("colourBlind")]
+    public bool ColourBlindClues { get; init; }
+
     /// <summary>A <see cref="ColourTheme" /> id; null is the default theme.</summary>
     [JsonPropertyName("theme")]
     public string? Theme { get; init; }
