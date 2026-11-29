@@ -24,21 +24,18 @@
 
     --on-accent: var(--background); /* text on --primary, --secondary, --correct and --partial (partial and direction tiles) */
     --on-wrong: var(--text); /* text on --wrong */
-
-    --chart: var(--primary); /* graph bars; set it in a theme to differ from --primary */
 }
 
 [data-theme="modern"] {
-    /* Classic's navy, flattened: one blue accent and plain status colours. */
-    --background: #0B1220;
-    --raised: #16233D;
+    --background: #02060b;
+    --raised: #12192b;
 
-    --text: #F8FAFC;
-    --text-muted: #94A3B8;
+    --text: #f8feff;
+    --text-muted: #d8dbdb;
 
-    --primary: #38BDF8;
-    --primary-dark: #0369A1;
-    --secondary: #BAE6FD;
+    --primary: #65c3f6;
+    --primary-dark: #245a81;
+    --secondary: #a01e3a;
 
     --correct: #22C55E;
     --partial: #F59E0B;

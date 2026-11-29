@@ -1,42 +1,35 @@
-@using MudBlazor
-@using QSMPDLE.Web.Themes
-<div class="mb-4">
-    <MudText Typo="Typo.h6" HtmlTag="h4" Class="mb-4 d-flex align-center">
-        <MudIcon Icon="@Icons.Material.Filled.BarChart" Class="mr-1"/>@Title
-    </MudText>
+<h4 id="@titleId">@Title</h4>
 
-    @if (Distribution == null || Distribution.All(x => x == 0))
-    {
-        <MudText Typo="Typo.body2" Color="Color.Secondary">No data available</MudText>
-    }
-    else
-    {
-        <MudChart ChartType="ChartType.Bar" ChartSeries="@series" ChartLabels="@guessLabels" ChartOptions="@options"
-                  Width="100%" Height="300px" @bind-SelectedIndex="@index" MatchBoundsToSize="true">
-        </MudChart>
-    }
-</div>
+@if (Distribution.All(count => count == 0))
+{
+    <p class="empty">No data available</p>
+}
+else
+{
+    @* Bars, not a chart: six thin rows keep the order 1–6 readable and take a fraction of the height. *@
+    <ol class="distribution" aria-labelledby="@titleId">
+        @for (var i = 0; i < Distribution.Length; i++)
+        {
+            <li>
+                <span class="guess-number">@(i + 1)<span class="visually-hidden"> guesses:</span></span>
+                <span class="bar-track">
+                    <span class="bar" style="width:@BarWidth(i)%">
+                        @Distribution[i]<span class="visually-hidden"> wins</span>
+                    </span>
+                </span>
+            </li>
+        }
+    </ol>
+}
 
 @code {
+    // Unique per instance, so two charts on one page never share an aria-labelledby target.
+    private readonly string titleId = $"distribution-{Guid.NewGuid():N}";
 
-    [Parameter] public double[] Distribution { get; set; } = Array.Empty<double>();
+    [Parameter] public int[] Distribution { get; set; } = [];
 
     [Parameter] public string Title { get; set; } = "Guess Distribution";
 
-    private int index = -1;
-    private readonly BarChartOptions options = new();
-
-    private readonly string[] guessLabels = [.. Enumerable.Range(1, GameRules.MaxGuesses).Select(count => count.ToString())];
-
-    private List<ChartSeries<double>> series = [];
-
-    protected override void OnParametersSet()
-    {
-        base.OnParametersSet();
-
-        series = [new ChartSeries<double> { Name = "Wins", Data = Distribution }];
-
-        options.ChartPalette = QsmpdleTheme.ChartPalette;
-    }
+    private int BarWidth(int index) => (int)Math.Round(100.0 * Distribution[index] / Distribution.Max());
 
 }

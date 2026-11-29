@@ -309,6 +309,20 @@ h4.mud-typography {
     transition-duration: 1ms !important;
 }
 
+/* Colour-blind clues (Settings → Clue colours), set by the script at the top of App.razor. Wordle's
+   high-contrast pair that fans already know, orange for correct and blue for partial, plus a grey that differs
+   from both in lightness. It overrides every theme, and each result gets its own texture so tiles never rely on
+   colour alone: square dots for correct, diagonal stripes for partial, a cross-hatch for wrong. */
+:root[data-clues="contrast"] {
+    --correct: #F5793A;
+    --partial: #85C0F9;
+    --wrong: #6F6F7B;
+
+    --texture-correct: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect x='3' y='3' width='2' height='2' fill='%23000' fill-opacity='.22'/%3E%3C/svg%3E");
+    --texture-partial: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 2l4-4M0 8l8-8M6 10l4-4' stroke='%23000' stroke-opacity='.18' stroke-width='1.5'/%3E%3C/svg%3E");
+    --texture-wrong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0l8 8M8 0L0 8' stroke='%23fff' stroke-opacity='.16'/%3E%3C/svg%3E");
+}
+
 /* WebPage */
 /* Layout this class used to get from Bootstrap's .card component. */
 .card {

@@ -1,5 +1,4 @@
 @using MudBlazor
-@using QSMPDLE.Web.Components.UX.StatDisplay
 @using QSMPDLE.Web.Features.Statistics.Models
 @using QSMPDLE.Web.Features.Statistics.Services
 @inject IPlayerProfileService PlayerProfileService
@@ -7,7 +6,7 @@
 
 @if (loading)
 {
-    <MudProgressCircular Color="Color.Primary" Indeterminate="true" Class="mb-4"/>
+    <MudProgressCircular Color="Color.Primary" Indeterminate="true" Class="my-4" aria-label="Loading your stats"/>
 }
 else if (loadFailed)
 {
@@ -15,137 +14,133 @@ else if (loadFailed)
 }
 else
 {
-    @if (playerCharacterStats is null)
-    {
-        <MudText Typo="Typo.body2" Color="Color.Secondary">No data available yet</MudText>
-    }
-    else
-    {
-        <div class="d-flex justify-space-between gap-4 mt-4">
-            <MudCard Class="w-50">
-                <MudCardHeader>
-                    <CardHeaderContent>
-                        <span class="d-flex">
-                            <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small" Class="mr-1"/>Most Guessed
-                            (Wrong)
-                        </span>
-                        <h3>@(playerCharacterStats.MostGuessedCharacterName ?? "-")</h3>
-                    </CardHeaderContent>
-                    <CardHeaderAvatar>
-                        @if (playerCharacterStats.MostGuessedPortraitFolder is not null)
-                        {
-                            <MudImage
-                                Src="@CharacterUrlHelper.GetPortraitSrc(playerCharacterStats.MostGuessedPortraitFolder)"
-                                Height="80" Alt=""/>
-                        }
-                    </CardHeaderAvatar>
-                </MudCardHeader>
-                <MudCardContent Class="pt-0">
-                    @if (playerCharacterStats.MostGuessedCount > 0)
-                    {
-                        <MudText Color="Color.Secondary">
-                            Guessed @(playerCharacterStats.MostGuessedCount)× as the wrong answer
-                        </MudText>
-                    }
-                </MudCardContent>
-            </MudCard>
-
-            <MudCard Class="w-50">
-                <MudCardHeader>
-                    <CardHeaderContent>
-                        <span class="d-flex">
-                            <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small" Class="mr-1"/>Most
-                            Correctly Guessed
-                        </span>
-                        <h3>@(playerCharacterStats.MostCorrectlyGuessedCharacterName ?? "-")</h3>
-                    </CardHeaderContent>
-                    <CardHeaderAvatar>
-                        @if (playerCharacterStats.MostCorrectlyGuessedPortraitFolder is not null)
-                        {
-                            <MudImage
-                                Src="@CharacterUrlHelper.GetPortraitSrc(playerCharacterStats.MostCorrectlyGuessedPortraitFolder)"
-                                Height="80" Alt=""/>
-                        }
-                    </CardHeaderAvatar>
-                </MudCardHeader>
-
-                <MudCardContent Class="pt-0">
-                    @if (playerCharacterStats.MostCorrectlyGuessedCount > 0)
-                    {
-                        <MudText Color="Color.Secondary">
-                            Correctly identified @(playerCharacterStats.MostCorrectlyGuessedCount)× as the answer
-                        </MudText>
-                    }
-                </MudCardContent>
-            </MudCard>
+    <dl class="strip">
+        <div>
+            <dt>Current streak</dt>
+            <dd>@CurrentStreak</dd>
         </div>
-    }
+        <div>
+            <dt>Best streak</dt>
+            <dd>@LongestStreak</dd>
+        </div>
+        <div>
+            <dt>Puzzles won</dt>
+            <dd>@DailyGamesWon</dd>
+        </div>
+        <div>
+            <dt>Win rate</dt>
+            <dd>@($"{DailyWinRate:0}%")</dd>
+        </div>
+    </dl>
 
-    <MudGrid Class="mt-2">
+    <section aria-labelledby="puzzles-title">
+        <div class="section-head">
+            <h3 id="puzzles-title">Puzzles</h3>
+            <p>
+                @DailyGamesPlayed played
+                @if (DailyGamesWon > 0)
+                {
+                    <span> · @($"{AvgGuessesPerDailyWin:0.0}") guesses per win</span>
+                }
+            </p>
+        </div>
+        @if (DailyGamesWon > 0)
+        {
+            <GuessDistributionChart Distribution="@GuessDistribution" Title="Guess distribution"/>
+        }
+        else
+        {
+            <p class="empty">Win a puzzle to see how many guesses you usually need.</p>
+        }
+    </section>
 
-        <MudItem xs="6" sm="4" Style="display:flex;">
-            <StatCard Title="Puzzle Games" Delay="100" Icon="@Icons.Material.Filled.SportsEsports"
-                      Value="@($"{DailyGamesPlayed}")"/>
-        </MudItem>
+    <section aria-labelledby="characters-title">
+        <div class="section-head">
+            <h3 id="characters-title">Characters</h3>
+        </div>
+        @if (playerCharacterStats is not { MostGuessedCharacterName: not null } and not { MostCorrectlyGuessedCharacterName: not null })
+        {
+            <p class="empty">Play a puzzle and your most guessed characters show up here.</p>
+        }
+        else
+        {
+            <ul class="rows">
+                @if (playerCharacterStats.MostGuessedCharacterName is not null)
+                {
+                    <li>
+                        <span class="thumb">
+                            @if (playerCharacterStats.MostGuessedPortraitFolder is { } folder)
+                            {
+                                <img src="@CharacterUrlHelper.GetPortraitSrc(folder)" alt="" width="48" height="48"/>
+                            }
+                        </span>
+                        <span class="row-text">
+                            <span class="row-title">@playerCharacterStats.MostGuessedCharacterName</span>
+                            <span class="row-caption">Most guessed (wrong)</span>
+                        </span>
+                        @if (playerCharacterStats.MostGuessedCount > 0)
+                        {
+                            <span class="row-value">@(playerCharacterStats.MostGuessedCount)×</span>
+                        }
+                    </li>
+                }
+                @if (playerCharacterStats.MostCorrectlyGuessedCharacterName is not null)
+                {
+                    <li>
+                        <span class="thumb">
+                            @if (playerCharacterStats.MostCorrectlyGuessedPortraitFolder is { } correctFolder)
+                            {
+                                <img src="@CharacterUrlHelper.GetPortraitSrc(correctFolder)" alt="" width="48" height="48"/>
+                            }
+                        </span>
+                        <span class="row-text">
+                            <span class="row-title">@playerCharacterStats.MostCorrectlyGuessedCharacterName</span>
+                            <span class="row-caption">Most correctly guessed</span>
+                        </span>
+                        @if (playerCharacterStats.MostCorrectlyGuessedCount > 0)
+                        {
+                            <span class="row-value">@(playerCharacterStats.MostCorrectlyGuessedCount)×</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
 
-        <MudItem xs="6" sm="4" Style="display:flex;">
-            <StatCard Title="Puzzle Games Won" Delay="150" Icon="@Icons.Material.Filled.EmojiEvents"
-                      Value="@($"{DailyGamesWon}")"/>
-        </MudItem>
-
-        <MudItem xs="6" sm="4" Style="display:flex;">
-            <StatCard Title="Practice Games" Delay="100" Icon="@Icons.Material.Filled.SportsEsports"
-                      Value="@($"{PracticeGamesFinished}")"
-                      Comment="@($"{PracticeGamesStarted - PracticeGamesFinished} abandoned")"/>
-        </MudItem>
-
-        <MudItem xs="6" sm="4" Style="display:flex;">
-            <StatCard Title="Current Streak" Delay="250" Icon="@Icons.Material.Filled.Whatshot"
-                      Value="@($"{CurrentStreak}")"/>
-        </MudItem>
-
-        <MudItem xs="6" sm="4" Style="display:flex;">
-            <StatCard Title="Practice Games Won" Delay="150" Icon="@Icons.Material.Filled.EmojiEvents"
-                      Value="@($"{PracticeGamesWon}")"/>
-        </MudItem>
-
-        <MudItem xs="6" sm="4" Style="display:flex;">
-            <StatCard Title="Best Streak" Delay="300" Icon="@Icons.Material.Filled.WorkspacePremium"
-                      Value="@($"{LongestStreak}")"/>
-        </MudItem>
-
-        <MudItem xs="6" sm="4" Style="display:flex;">
-            <StatCard Title="Puzzle Win Rate" Delay="200" Icon="@Icons.Material.Filled.LocalFireDepartment"
-                      Value="@($"{DailyWinRate:0}%")"/>
-        </MudItem>
-
-        <MudItem xs="6" sm="4" Style="display:flex;">
-            <StatCard Title="Practice Win Rate" Delay="200" Icon="@Icons.Material.Filled.LocalFireDepartment"
-                      Value="@($"{FinishedPracticeWinRate:0}%")"
-                      Comment="@($"{AllPracticeWinRate:0}% of all started")"/>
-        </MudItem>
-
-        <MudItem xs="6" sm="4" Style="display:flex;">
-            <StatCard Title="Avg Guesses" Delay="350" Icon="@Icons.Material.Filled.Tag"
-                      Value="@(DailyGamesWon > 0 ? $"{AvgGuessesPerDailyWin:0.0}" : "-")"
-                      Comment="The lower, the better"/>
-        </MudItem>
-
-        <MudItem xs="6" sm="4" Style="display:flex;">
-            <StatCard Title="Hi-Lo Best" Delay="300" Icon="@Icons.Material.Filled.SwapVert"
-                      Value="@($"{HiLoBestScore}")"/>
-        </MudItem>
-
-    </MudGrid>
-
-    @if (DailyGamesWon > 0)
-    {
-        <MudDivider/>
-
-        <section class="mt-5">
-            <GuessDistributionChart Distribution="@GuessDistributionAsDoubles" Title="Your Guess Distribution"/>
-        </section>
-    }
+    <section aria-labelledby="modes-title">
+        <div class="section-head">
+            <h3 id="modes-title">Other modes</h3>
+        </div>
+        <ul class="rows">
+            <li>
+                <span class="thumb" aria-hidden="true"><MudIcon Icon="@Icons.Material.Filled.SportsEsports"/></span>
+                <span class="row-text">
+                    <span class="row-title">Practice</span>
+                    <span class="row-caption">
+                        @(PracticeGamesStarted == 0
+                            ? "Not played yet"
+                            : $"{PracticeGamesWon} won of {PracticeGamesFinished} finished · {PracticeGamesStarted - PracticeGamesFinished} abandoned")
+                    </span>
+                </span>
+                @* A 0% for a mode never played would read as a result. *@
+                @if (PracticeGamesStarted > 0)
+                {
+                    <span class="row-value">
+                        @($"{FinishedPracticeWinRate:0}%")
+                        <small>@($"{AllPracticeWinRate:0}% of all started")</small>
+                    </span>
+                }
+            </li>
+            <li>
+                <span class="thumb" aria-hidden="true"><MudIcon Icon="@Icons.Material.Filled.SwapVert"/></span>
+                <span class="row-text">
+                    <span class="row-title">Hi-Lo</span>
+                    <span class="row-caption">Best score</span>
+                </span>
+                <span class="row-value">@HiLoBestScore</span>
+            </li>
+        </ul>
+    </section>
 }
 
 @code {
@@ -160,8 +155,6 @@ else
     private int LongestStreak { get; set; }
     private double DailyWinRate { get; set; }
     private int[] GuessDistribution { get; set; } = new int[GameRules.MaxGuesses];
-
-    private double[] GuessDistributionAsDoubles => GuessDistribution.Select(x => (double)x).ToArray();
 
     private double AvgGuessesPerDailyWin =>
         DailyGamesWon == 0

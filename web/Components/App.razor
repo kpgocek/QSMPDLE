@@ -38,6 +38,7 @@
                 const reduced = motion === "reduced" || (motion !== "full" && systemReduced.matches);
                 document.documentElement.dataset.motion = reduced ? "reduced" : "full";
                 document.documentElement.dataset.theme = preferences.theme || "classic";
+                document.documentElement.dataset.clues = preferences.colourBlind ? "contrast" : "standard";
                 setRgb("--mud-palette-primary-rgb", "--primary");
                 setRgb("--mud-palette-info-rgb", "--primary");
                 setRgb("--mud-palette-secondary-rgb", "--secondary");
