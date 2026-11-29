@@ -13,6 +13,8 @@ public sealed class CssHelperTests
     [InlineData(ComparisonResult.Later)]
     [InlineData(ComparisonResult.More)]
     [InlineData(ComparisonResult.Less)]
-    public void ToColor_PartialAndDirectionResults_UsePartialColour(ComparisonResult result) =>
+    public void ToColor_PartialAndDirectionResults_UsePartialColour(ComparisonResult result)
+    {
         Assert.Equal(Color.Warning, CssHelper.ToColor(result));
+    }
 }
