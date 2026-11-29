@@ -25,15 +25,42 @@
 }
 
 .swatches i:nth-child(2) {
-    background: var(--background);
-}
-
-.swatches i:nth-child(3) {
     background: var(--secondary);
 }
 
-.swatches i:nth-child(4) {
-    background: var(--correct);
+.swatches i:nth-child(3) {
+    background: var(--text-muted);
+}
+
+.selection {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.theme-group {
+    display: grid;
+    /* One column on phones, where even two columns of names don't fit. */
+    grid-column-gap: .75rem;
+    grid-row-gap: .125rem;
+}
+
+@media (min-width: 30rem) {
+    .theme-group {
+        /* Fill each column top to bottom, three themes deep, before starting the next. */
+        grid-auto-flow: column;
+        grid-template-rows: repeat(3, auto);
+    }
+}
+
+.theme-group-title {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
 }
 
 ::deep .setting {

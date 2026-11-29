@@ -1,8 +1,8 @@
 /* Colour themes, picked in Profile → Settings → Theme.
-   To add one: copy the navy block below it, rename it, change the colours, and add a line to
+   To add one: copy the classic block below it, rename it, change the colours, and add a line to
    ColourTheme.All (Features/Personalization/Models/ColourTheme.cs). Everything else in the app,
    MudBlazor included, is derived from these colours in app.css.
-   Navy also matches :root, so it is the fallback before the setting is read or when it is unknown. */
+   Classic also matches :root, so it is the fallback before the setting is read or when it is unknown. */
 
 :root,
 [data-theme="classic"] {
@@ -28,20 +28,21 @@
     --chart: var(--primary); /* graph bars; set it in a theme to differ from --primary */
 }
 
-[data-theme="retro"] {
-    --background: #0a0e0d;
-    --raised: #192334;
+[data-theme="modern"] {
+    /* Classic's navy, flattened: one blue accent and plain status colours. */
+    --background: #0B1220;
+    --raised: #16233D;
 
-    --text: #f3f3e1;
-    --text-muted: #b7ac76;
+    --text: #F8FAFC;
+    --text-muted: #94A3B8;
 
-    --primary: #7eb9b3;
-    --primary-dark: #435d64;
-    --secondary: #ffd18f;
+    --primary: #38BDF8;
+    --primary-dark: #0369A1;
+    --secondary: #BAE6FD;
 
-    --correct: #7cc78c;
-    --partial: #c7af4f;
-    --wrong: #85413d;
+    --correct: #22C55E;
+    --partial: #F59E0B;
+    --wrong: #DC2626;
 }
 
 [data-theme="grayscale"] {
@@ -62,14 +63,14 @@
 
 [data-theme="colmena"] {
     --background: #080302;
-    --raised: #130c00;
+    --raised: #0e0501;
 
     --text: #fff6bf;
     --text-muted: #d5c15b;
 
-    --primary: #ff9900;
-    --primary-dark: #b97a02;
-    --secondary: #ffee33;
+    --primary: #ffa119;
+    --primary-dark: #8e6101;
+    --secondary: #3f2103;
 
     --correct: #2dffdf;
     --partial: #3ab3ff;
@@ -92,16 +93,16 @@
     --wrong: #ee0053;
 }
 
-[data-theme="youngmulti"] {
+[data-theme="young-multi"] {
     --background: #040505;
     --raised: #060c0c;
 
-    --text: #DCD6D3;
-    --text-muted: #B5AEAC;
+    --text: #f4eaea;
+    --text-muted: #d2d2d2;
 
     --primary: #A5D388;
     --primary-dark: #1f380b;
-    --secondary: #fff92b;
+    --secondary: #8a1212;
 
     --correct: #73bb4b;
     --partial: #fdf996;
@@ -109,21 +110,97 @@
 }
 
 [data-theme="mike"] {
-    --background: #03010c;
+    --background: #000503;
+    --raised: #1f0811;
+    
+    --text: #fff3eb;
+    --text-muted: #F7CBA3;
+    
+    --primary: #e04767;
+    --primary-dark: #851624;
+    --secondary: #149920;
+
+    --correct: #15e01d;
+    --partial: #ffca7b;
+    --wrong: #ff0000;
 }
 
 [data-theme="katie"] {
-    --background: #0e0006;
+    --background: #100007;
     --raised: #15000c;
 
-    --text: #fde4d9;
-    --text-muted: #bd947f;
+    --text: #fffcfa;
+    --text-muted: #e9e9e9;
 
     --primary: #ef7e55;
-    --primary-dark: #931349;
-    --secondary: #e6a4fa;
+    --primary-dark: #931313;
+    --secondary: #ff00cc;
 
     --correct: #14c05f;
     --partial: #ff9450;
     --wrong: #941b00;
+}
+
+[data-theme="harry"] {
+    --background: #020700;
+    --raised: #061002;
+
+    --text: #f8ffeb;
+    --text-muted: #a1bb9c;
+    
+    --primary: #416C24;
+    --primary-dark: #1a3209;
+    --secondary: #D3D76D;
+
+    --correct: #00bb6f;
+    --partial: #c26f3e;
+    --wrong: #5c1409;
+}
+
+[data-theme="ewron"] {
+    --background: #121212;
+    --raised: #241f1f;
+    
+    --text: #E0DDD0;
+    --text-muted: #b4b4b4;
+    
+    --primary: #f1f1f1;
+    --primary-dark: #909090;
+    --secondary: #ff0000;
+
+    --correct: #fff1ed;
+    --partial: #e66e35;
+    --wrong: #380808;
+}
+
+[data-theme="ewronka"] {
+    --background: #070809;
+    --raised: #20303d;
+
+    --text: #f7ffff;
+    --text-muted: #e0f5fd;
+
+    --primary: #006fc2;
+    --primary-dark: #02293f;
+    --secondary: #ef4f5f;
+
+    --correct: #78c237;
+    --partial: #ffbf14;
+    --wrong: #b72626;
+}
+
+[data-theme="foolish"] {
+    --background: #080809;
+    --raised: #1f2124;
+
+    --text: #feffde;
+    --text-muted: #bec7cd;
+
+    --primary: #d4cc5d;
+    --primary-dark: #937022;
+    --secondary: #00DC50;
+
+    --correct: #bbe80f;
+    --partial: #bd9d4e;
+    --wrong: #783b3b;
 }

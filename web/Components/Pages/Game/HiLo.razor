@@ -15,7 +15,8 @@
 
 <PageTitle>Hi-Lo - QSMPDLE</PageTitle>
 
-<h2>Hi-Lo</h2>
+@* The nav already names the mode; the screen goes to the round. *@
+<h2 class="visually-hidden">Hi-Lo</h2>
 
 <div class="hilo gameplay">
     @if (loadFailed)
@@ -35,20 +36,28 @@
     }
     else
     {
-        <p class="hilo-score">
-            Score <strong class="@(score > 0 ? "hilo-scored" : "")" @key="score">@score</strong>
-            · Best <strong>@best</strong>
-            @if (IsNewBest)
-            {
-                <span class="hilo-new-best">New best</span>
-            }
-        </p>
+        <div class="hilo-ticker">
+            <p class="hilo-score">
+                <span class="hilo-label">Score</span>
+                <strong class="hilo-points @(score > 0 ? "hilo-scored" : "")" @key="score">@score</strong>
+            </p>
+            @* The run climbs toward the best it has to beat. *@
+            <div class="hilo-goal @(IsNewBest ? "beaten" : "")">
+                <p>
+                    @if (IsNewBest)
+                    {
+                        <span class="hilo-new-best">New best</span>
+                    }
+                    <span class="hilo-label">Best</span> <strong>@best</strong>
+                </p>
+                <div class="hilo-goal-track" aria-hidden="true">
+                    <div class="hilo-goal-bar" style="--goal: @GoalPercent"></div>
+                </div>
+            </div>
+        </div>
 
         @* New elements each round, so the stat highlight and the carry-over slide play again. *@
         <div class="hilo-round" @key="round">
-            @* Takes focus when a new run starts, so the next thing read is what this round compares. *@
-            <h3 class="hilo-stat" tabindex="-1" @ref="statHeading">@StatName</h3>
-
             @* A tap on the pair skips the pause after a right answer. *@
             <div class="hilo-pair @(carried ? "carried" : "") @PairState" @onclick="Skip">
                 @CharacterCard((round.Known, FormatValue(round.KnownValue), null))
@@ -60,19 +69,42 @@
                          aria-hidden="true">@CharacterCard((covered.Character, covered.Value, null))</div>
                 }
             </div>
+
+            @* The prediction: the outcomes below fill its blank. Takes focus when a new run starts, so the next
+               thing read is what this round compares. *@
+            <h3 class="hilo-prompt" tabindex="-1" @ref="statHeading"><span>
+                @switch (round.Stat)
+                {
+                    case HiLoStat.DayArrived:
+                        <text>@round.Hidden.Name <mark class="hilo-stat">arrived</mark> @Blank</text>
+                        break;
+                    case HiLoStat.QPhoneNumber:
+                        <text>@(round.Hidden.Name)'s <mark class="hilo-stat">QPhone number</mark> is @Blank</text>
+                        break;
+                    default:
+                        <text>@round.Hidden.Name has @Blank <mark class="hilo-stat">@StatName</mark></text>
+                        break;
+                }
+            </span></h3>
         </div>
 
         <div class="hilo-ask">
-            @* After a miss the buttons stay until the red tile has turned, so they don't give the result away. *@
-            <div class="hilo-buttons @(IsOver ? "hilo-leaving" : "")" inert="@IsOver">
+            @* After a miss the outcomes stay until both have resolved, so the real one is seen. *@
+            <div class="hilo-outcomes @(IsOver ? "hilo-leaving" : "")" inert="@IsOver">
                 @foreach (var answer in Answers)
                 {
-                    @* aria-disabled rather than Disabled while the answer shows, so the pressed button keeps focus. *@
-                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@IconFor(answer)"
-                               Class="@AnswerClass(answer)" aria-disabled="@(given is not null)"
-                               aria-label="@AnswerName(answer)" OnClick="() => AnswerAsync(answer)">
-                        @Label(answer)
-                    </MudButton>
+                    @* aria-disabled rather than disabled while the answer shows, so the pressed button keeps focus. *@
+                    <button type="button" class="hilo-outcome @OutcomeClass(answer)"
+                            aria-disabled="@(given is not null)" aria-label="@FullClaim(answer)"
+                            @onclick="() => AnswerAsync(answer)">
+                        <MudIcon Icon="@IconFor(answer)" Class="hilo-outcome-icon" aria-hidden="true"/>
+                        <span>@Outcome(answer)</span>
+                        @if (given is not null && (answer == given || answer == round.Answer))
+                        {
+                            <MudIcon Class="hilo-outcome-result" aria-hidden="true"
+                                     Icon="@GuessChip.IconFor(answer == round.Answer ? ComparisonResult.Correct : ComparisonResult.Wrong)"/>
+                        }
+                    </button>
                 }
             </div>
 
@@ -104,7 +136,7 @@
         </div>
     }
 
-    <p class="hilo-rules">Higher, lower or equal? Every right answer scores a point; one mistake ends the run.</p>
+    <p class="hilo-rules">Every right answer scores a point; one mistake ends the run.</p>
 
     <p class="visually-hidden" role="status">@announcement</p>
 </div>
@@ -140,11 +172,38 @@
 
     private string PairState => given is null ? "asking" : IsCorrect ? "" : "over";
 
-    // The pressed answer stays lit while the others step back.
-    private string AnswerClass(HiLoAnswer answer)
+    // Toward the best this run has to beat; a first run with no best fills on its first point.
+    private string GoalPercent => (bestBeforeRun == 0 ? (score > 0 ? 100 : 0) : Math.Min(100, score * 100 / bestBeforeRun))
+        .ToString(CultureInfo.InvariantCulture);
+
+    // The pressed outcome locks in while the others step back; on a miss the real one is marked too.
+    private string OutcomeClass(HiLoAnswer answer)
     {
-        return given is null ? "" : answer == given ? "hilo-chosen" : "hilo-waiting";
+        if (given is null)
+            return "";
+
+        if (answer == given)
+            return IsCorrect ? "chosen right" : "chosen wrong";
+
+        return answer == round!.Answer ? "actual" : "waiting";
     }
+
+    // Fills with the locked-in outcome, then resolves with the outcomes: on a miss the true one takes its place,
+    // so the biggest sentence on screen never asserts the wrong claim. The miss itself stays on its red bar.
+    private RenderFragment Blank => given switch
+    {
+        null => @<span class="hilo-blank"><span class="visually-hidden">@BlankName</span></span>,
+        _ when IsCorrect => @<span class="hilo-blank filled right">@Outcome(given.Value)</span>,
+        _ => @<span><del class="hilo-blank filled wrong">@Outcome(given.Value)</del> <ins class="hilo-blank filled truth">@Outcome(round!.Answer)</ins></span>
+    };
+
+    // What a screen reader hears in place of the empty blank.
+    private string BlankName => round!.Stat switch
+    {
+        HiLoStat.DayArrived => "when",
+        HiLoStat.QPhoneNumber => "what",
+        _ => "how many"
+    };
 
     private string StatName => round!.Stat switch
     {
@@ -156,14 +215,21 @@
         _ => throw new InvalidOperationException($"Unknown stat {round.Stat}.")
     };
 
-    private string Label(HiLoAnswer answer)
+    // Completes the prompt's blank against the known value, e.g. "fewer than 1,204,000".
+    private string Outcome(HiLoAnswer answer)
     {
-        return (answer, round!.Stat) switch
+        var known = FormatValue(round!.KnownValue);
+        return (answer, round.Stat) switch
         {
-            (HiLoAnswer.Higher, HiLoStat.DayArrived) => "Later",
-            (HiLoAnswer.Lower, HiLoStat.DayArrived) => "Earlier",
-            (HiLoAnswer.Equal, HiLoStat.DayArrived) => "Same day",
-            _ => answer.ToString()
+            (HiLoAnswer.Higher, HiLoStat.DayArrived) => $"after day {round.KnownValue}",
+            (HiLoAnswer.Lower, HiLoStat.DayArrived) => $"before day {round.KnownValue}",
+            (HiLoAnswer.Equal, HiLoStat.DayArrived) => $"on day {round.KnownValue} too",
+            (HiLoAnswer.Higher, HiLoStat.QPhoneNumber) => $"higher than {known}",
+            (HiLoAnswer.Lower, HiLoStat.QPhoneNumber) => $"lower than {known}",
+            (HiLoAnswer.Equal, HiLoStat.QPhoneNumber) => $"also {known}",
+            (HiLoAnswer.Higher, _) => $"more than {known}",
+            (HiLoAnswer.Lower, _) => $"fewer than {known}",
+            _ => $"exactly {known}"
         };
     }
 
@@ -180,15 +246,19 @@
         };
     }
 
-    // Earlier on the left for days, so each arrow points the way its button sits.
-    private HiLoAnswer[] Answers => round!.Stat == HiLoStat.DayArrived
-        ? [HiLoAnswer.Lower, HiLoAnswer.Equal, HiLoAnswer.Higher]
-        : [HiLoAnswer.Higher, HiLoAnswer.Equal, HiLoAnswer.Lower];
+    // Stacked like the values they stand for: up on top, down at the bottom.
+    private static readonly HiLoAnswer[] Answers = [HiLoAnswer.Higher, HiLoAnswer.Equal, HiLoAnswer.Lower];
 
-    // Stands in for the question the page no longer prints, e.g. "Higher: Tubbo has more YouTube subscribers than Ant".
-    private string AnswerName(HiLoAnswer answer)
+    // The prompt with this outcome in its blank, e.g. "Ant has fewer than 1,204,000 YouTube subscribers".
+    private string FullClaim(HiLoAnswer answer)
     {
-        return $"{Label(answer)}: {Claim(answer)}";
+        var name = round!.Hidden.Name;
+        return round.Stat switch
+        {
+            HiLoStat.DayArrived => $"{name} arrived {Outcome(answer)}",
+            HiLoStat.QPhoneNumber => $"{name}'s QPhone number is {Outcome(answer)}",
+            _ => $"{name} has {Outcome(answer)} {StatName}"
+        };
     }
 
     // The run-over line states the right claim, e.g. "Alondrissa arrived later than Ibai".
