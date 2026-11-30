@@ -139,11 +139,15 @@ public sealed class DatabaseGameStatsStoreTests : IAsyncLifetime
             database.GameStats.AddRange(
                 new GameSession
                 {
-                    GameId = Guid.NewGuid(), PlayerId = player, SessionCategory = SessionCategory.CanonicalPuzzle
+                    GameId = Guid.NewGuid(),
+                    PlayerId = player,
+                    SessionCategory = SessionCategory.CanonicalPuzzle
                 },
                 new GameSession
                 {
-                    GameId = Guid.NewGuid(), PlayerId = player, SessionCategory = SessionCategory.Practice
+                    GameId = Guid.NewGuid(),
+                    PlayerId = player,
+                    SessionCategory = SessionCategory.Practice
                 });
             await database.SaveChangesAsync();
         }
@@ -204,15 +208,15 @@ public sealed class DatabaseGameStatsStoreTests : IAsyncLifetime
     private static GameSession
         CreateGame(SessionCategory category = SessionCategory.CanonicalPuzzle, Guid? playerId = null,
             Guid? gameId = null) => new()
-    {
-        GameId = gameId ?? Guid.NewGuid(),
-        PlayerId = playerId ?? Guid.NewGuid(),
-        PuzzleId = category == SessionCategory.CanonicalPuzzle ? 5 : null,
-        SessionCategory = category,
-        TargetCharacterId = Target,
-        Ruleset = Ruleset.Classic,
-        StartedOnUtc = Now
-    };
+            {
+                GameId = gameId ?? Guid.NewGuid(),
+                PlayerId = playerId ?? Guid.NewGuid(),
+                PuzzleId = category == SessionCategory.CanonicalPuzzle ? 5 : null,
+                SessionCategory = category,
+                TargetCharacterId = Target,
+                Ruleset = Ruleset.Classic,
+                StartedOnUtc = Now
+            };
 
     // Every call brings its own instance, as every tab and every guess does.
     private static GameSession Copy(GameSession game, DateTimeOffset? startedOnUtc = null, Ruleset? ruleset = null) =>

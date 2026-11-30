@@ -117,15 +117,15 @@ public sealed class CachedGlobalStatsServiceDatabaseTests : IAsyncLifetime
 
     private static GameSession
         Session(Guid playerId, SessionCategory category, bool finished, bool isLegacyDuplicate = false) => new()
-    {
-        GameId = Guid.NewGuid(),
-        PlayerId = playerId,
-        SessionCategory = category,
-        TargetCharacterId = 1,
-        IsLegacyDuplicate = isLegacyDuplicate,
-        StartedOnUtc = DateTimeOffset.UtcNow,
-        FinishedOnUtc = finished ? DateTimeOffset.UtcNow : null
-    };
+        {
+            GameId = Guid.NewGuid(),
+            PlayerId = playerId,
+            SessionCategory = category,
+            TargetCharacterId = 1,
+            IsLegacyDuplicate = isLegacyDuplicate,
+            StartedOnUtc = DateTimeOffset.UtcNow,
+            FinishedOnUtc = finished ? DateTimeOffset.UtcNow : null
+        };
 
     private sealed class TestDbContextFactory(DbContextOptions<ApplicationDbContext> options)
         : IDbContextFactory<ApplicationDbContext>

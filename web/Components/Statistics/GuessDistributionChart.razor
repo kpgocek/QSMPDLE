@@ -23,6 +23,7 @@ else
 }
 
 @code {
+
     // Unique per instance, so two charts on one page never share an aria-labelledby target.
     private readonly string titleId = $"distribution-{Guid.NewGuid():N}";
 
@@ -30,6 +31,9 @@ else
 
     [Parameter] public string Title { get; set; } = "Guess Distribution";
 
-    private int BarWidth(int index) => (int)Math.Round(100.0 * Distribution[index] / Distribution.Max());
+    private int BarWidth(int index)
+    {
+        return (int)Math.Round(100.0 * Distribution[index] / Distribution.Max());
+    }
 
 }

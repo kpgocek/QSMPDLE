@@ -21,27 +21,27 @@
             <MudRadioGroup T="string" Value="ColourTheme.Find(preferences.Theme).Id" ValueChanged="SetThemeAsync"
                            aria-labelledby="theme-title" Class="setting">
                 <div class="selection">
-                @* One radio group keeps a single selection; the sub-groups only split it visually. *@
-                @foreach (var (groupId, title, themes) in ThemeGroups)
-                {
-                    <div>
-                        <p id="@groupId" class="theme-group-title">@title</p>
-                        <div class="theme-group" role="group" aria-labelledby="@groupId">
-                            @foreach (var theme in themes)
-                            {
-                                <MudRadio Value="theme.Id" Color="Color.Primary">
-                                    @* Each preview takes its colours from its own theme block. *@
-                                    <span class="theme-option" data-theme="@theme.Id">
+                    @* One radio group keeps a single selection; the sub-groups only split it visually. *@
+                    @foreach (var (groupId, title, themes) in ThemeGroups)
+                    {
+                        <div>
+                            <p id="@groupId" class="theme-group-title">@title</p>
+                            <div class="theme-group" role="group" aria-labelledby="@groupId">
+                                @foreach (var theme in themes)
+                                {
+                                    <MudRadio Value="theme.Id" Color="Color.Primary">
+                                        @* Each preview takes its colours from its own theme block. *@
+                                        <span class="theme-option" data-theme="@theme.Id">
                                         <span class="swatches" aria-hidden="true">
                                             <i></i><i></i><i></i>
                                         </span>
-                                        @theme.Name
+                                            @theme.Name
                                     </span>
-                                </MudRadio>
-                            }
+                                    </MudRadio>
+                                }
+                            </div>
                         </div>
-                    </div>
-                }
+                    }
                 </div>
             </MudRadioGroup>
 
@@ -73,6 +73,7 @@
 </WebPage>
 
 @code {
+
     private static readonly (string Id, string Title, IReadOnlyList<ColourTheme> Themes)[] ThemeGroups =
     [
         ("theme-generic", "Generic", ColourTheme.Generic),

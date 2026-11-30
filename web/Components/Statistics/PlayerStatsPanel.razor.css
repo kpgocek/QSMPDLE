@@ -23,9 +23,17 @@
     border-left: .0625rem solid var(--line);
 }
 
-.strip > div:nth-child(2) { animation-delay: 60ms; }
-.strip > div:nth-child(3) { animation-delay: 120ms; }
-.strip > div:nth-child(4) { animation-delay: 180ms; }
+.strip > div:nth-child(2) {
+    animation-delay: 60ms;
+}
+
+.strip > div:nth-child(3) {
+    animation-delay: 120ms;
+}
+
+.strip > div:nth-child(4) {
+    animation-delay: 180ms;
+}
 
 .strip dt {
     color: var(--text-muted);

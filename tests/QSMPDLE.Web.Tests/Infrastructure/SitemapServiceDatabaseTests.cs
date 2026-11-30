@@ -43,7 +43,9 @@ public sealed class SitemapServiceDatabaseTests : IAsyncLifetime
         {
             database.DailyGames.AddRange(Enumerable.Range(1, 20).Select(day => new DailyGame
             {
-                Id = day, Date = dayService.GetArchiveDate(day), CharacterId = 1
+                Id = day,
+                Date = dayService.GetArchiveDate(day),
+                CharacterId = 1
             }));
             await database.SaveChangesAsync();
         }

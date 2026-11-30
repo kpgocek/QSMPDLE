@@ -67,9 +67,9 @@ public sealed class DatabaseGameStatsStore(IDbContextFactory<ApplicationDbContex
                 return game;
             }
             catch (DbUpdateException exception) when (exception.InnerException is PostgresException
-                                                      {
-                                                          SqlState: PostgresErrorCodes.UniqueViolation
-                                                      })
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation
+            })
             {
                 // Another tab created the game first. EF rolled back to its savepoint, so the transaction is still usable.
                 database.ChangeTracker.Clear();

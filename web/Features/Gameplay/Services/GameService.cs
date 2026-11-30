@@ -20,7 +20,8 @@ public sealed class GameService(ICharacterStore characterStore, IDayService dayS
 
         var game = new Game
         {
-            TargetId = character.Id, PortraitUrl = CharacterUrlHelper.GetPortraitFolder(character.PortraitId)
+            TargetId = character.Id,
+            PortraitUrl = CharacterUrlHelper.GetPortraitFolder(character.PortraitId)
         };
 
         return new GameState

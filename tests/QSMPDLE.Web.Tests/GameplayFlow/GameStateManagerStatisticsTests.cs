@@ -414,7 +414,9 @@ public sealed class GameStateManagerStatisticsTests
             IsWon = false,
             Guesses = Enumerable.Range(0, 6).Select(index => new GameGuess
             {
-                GameId = Guid.NewGuid(), GuessOrder = index, GuessedCharacterId = setup.LosingGuesses[index].Id
+                GameId = Guid.NewGuid(),
+                GuessOrder = index,
+                GuessedCharacterId = setup.LosingGuesses[index].Id
             }).ToList()
         };
         setup.GameStatsStore.Sessions[completedDaily.GameId] = completedDaily;
@@ -440,10 +442,7 @@ public sealed class GameStateManagerStatisticsTests
             StartedOnUtc = DateTimeOffset.UtcNow,
             Guesses =
             [
-                new GameGuess
-                {
-                    GameId = Guid.NewGuid(), GuessOrder = 0, GuessedCharacterId = setup.IncorrectGuess.Id
-                }
+                new GameGuess { GameId = Guid.NewGuid(), GuessOrder = 0, GuessedCharacterId = setup.IncorrectGuess.Id }
             ]
         };
         setup.GameStatsStore.Sessions[unfinishedDaily.GameId] = unfinishedDaily;

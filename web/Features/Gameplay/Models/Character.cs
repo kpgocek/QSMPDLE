@@ -6,9 +6,9 @@ namespace QSMPDLE.Web.Features.Gameplay.Models;
 
 public sealed class Character
 {
-    [Column("id")] [JsonIgnore] public int Id { get; init; }
+    [Column("id")][JsonIgnore] public int Id { get; init; }
 
-    [Column("name")] [MaxLength(32)] public required string Name { get; init; }
+    [Column("name")][MaxLength(32)] public required string Name { get; init; }
 
     [Column("aliases")] public List<string> Aliases { get; init; } = [];
 
@@ -55,7 +55,7 @@ public sealed class Character
     [JsonIgnore]
     public DateOnly? AvailableFrom { get; init; }
 
-    [NotMapped] [JsonIgnore] public bool HasQPhone => PhoneNumber is not null;
+    [NotMapped][JsonIgnore] public bool HasQPhone => PhoneNumber is not null;
 
     public bool IsAvailableOn(DateOnly date) => AvailableFrom is null || AvailableFrom <= date;
 }
