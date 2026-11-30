@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "steps": {
+    "build": {
+      // Restore again with the sources present: Railpack's csproj-only restore leaves out the
+      // package static web assets (_framework/blazor.web.js, _content/MudBlazor), which then 404.
+      "commands": [
+        { "src": ".", "dest": "." },
+        "dotnet publish -c Release -o out"
+      ]
+    }
+  }
+}

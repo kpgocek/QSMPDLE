@@ -10,6 +10,8 @@
 @inject ICharacterStore CharacterStore
 @inject TimeProvider TimeProvider
 @inject ILogger<Profile> Logger
+@inject IGameplayAvailabilityService Availability
+@inject NavigationManager NavigationManager
 
 <PageTitle>Profile - QSMPDLE</PageTitle>
 
@@ -118,6 +120,14 @@
         : characters.Where(character => character.Name.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase));
 
     // After the first render: preferences live in local storage, which prerendering can't reach.
+    // Until the new clues premiere, these pages are not announced, so a direct visit goes to the daily game.
+    protected override void OnInitialized()
+    {
+        if (!Availability.IsNewContentRevealed())
+        {
+            NavigationManager.NavigateTo("/", replace: true);
+        }
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (focusName)

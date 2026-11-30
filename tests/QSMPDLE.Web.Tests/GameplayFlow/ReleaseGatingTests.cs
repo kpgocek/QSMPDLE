@@ -39,6 +39,13 @@ public sealed class ReleaseGatingTests
     }
 
     [Fact]
+    public void IsNewContentRevealed_AroundRelease_FlipsAtThePremiereMidnight()
+    {
+        CreateAvailability(new TestClock(DayBeforeRelease)).IsNewContentRevealed().Should().BeFalse();
+        CreateAvailability(new TestClock(ReleaseMidnight)).IsNewContentRevealed().Should().BeTrue();
+    }
+
+    [Fact]
     public void GetActiveClues_NoReleaseDatesConfigured_ShowsEveryClue()
     {
         var dayService = new DayService(new TestClock(DayBeforeRelease));
