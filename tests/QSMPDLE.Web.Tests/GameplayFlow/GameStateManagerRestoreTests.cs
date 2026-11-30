@@ -107,7 +107,10 @@ public sealed class GameStateManagerRestoreTests
     {
         var session = new GameSession
         {
-            GameId = Guid.NewGuid(), PlayerId = PlayerId, PuzzleId = PuzzleId, TargetCharacterId = target
+            GameId = Guid.NewGuid(),
+            PlayerId = PlayerId,
+            PuzzleId = PuzzleId,
+            TargetCharacterId = target
         };
         foreach (var characterId in guessedCharacterIds)
         {

@@ -109,7 +109,8 @@ public class CachedDatabaseCharacterStore(
             cache.Set(CatalogKey, catalog,
                 new MemoryCacheEntryOptions
                 {
-                    Priority = CacheItemPriority.NeverRemove, AbsoluteExpiration = nextMidnight
+                    Priority = CacheItemPriority.NeverRemove,
+                    AbsoluteExpiration = nextMidnight
                 });
             return catalog;
         }

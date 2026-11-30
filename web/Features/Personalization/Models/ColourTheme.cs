@@ -34,7 +34,7 @@ public sealed record ColourTheme(string Id, string Name, bool IsCharacterBased)
         Mike,
         Harry,
         Ewronka,
-        Foolish,
+        Foolish
     ];
 
     public static readonly IReadOnlyList<ColourTheme> CharacterBased = [.. All.Where(theme => theme.IsCharacterBased)];

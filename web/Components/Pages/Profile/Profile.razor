@@ -54,14 +54,16 @@
         @* A native popover: light dismiss, Escape and focus return come from the browser. *@
         <div id="avatar-picker" class="picker" popover role="dialog" aria-label="Choose an avatar">
             @* autofocus: the browser moves focus here each time the popover opens. *@
-            <input type="search" class="picker-search" placeholder="Search characters" aria-label="Search characters" autofocus
+            <input type="search" class="picker-search" placeholder="Search characters" aria-label="Search characters"
+                   autofocus
                    @bind="search" @bind:event="oninput"/>
             <ul class="picker-list">
                 @if (string.IsNullOrWhiteSpace(search))
                 {
                     <li>
                         <button type="button" popovertarget="avatar-picker" popovertargetaction="hide"
-                                aria-pressed="@(avatar is null ? "true" : "false")" @onclick="@(() => SetAvatarAsync(null))">
+                                aria-pressed="@(avatar is null ? "true" : "false")"
+                                @onclick="@(() => SetAvatarAsync(null))">
                             <span class="picker-head"><MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small"/></span>
                             No avatar
                         </button>
@@ -100,15 +102,16 @@
     private ElementReference nameInput;
 
     private RenderFragment AvatarContent => @<text>
-        @if (avatar is not null)
-        {
-            <img src="@CharacterUrlHelper.GetHeadSrc(avatar)" alt="" width="64" height="64"/>
-        }
-        else
-        {
-            <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Large"/>
-        }
-    </text>;
+                                                 @if (avatar is not null)
+                                                 {
+                                                     <img src="@CharacterUrlHelper.GetHeadSrc(avatar)" alt="" width="64"
+                                                          height="64"/>
+                                                 }
+                                                 else
+                                                 {
+                                                     <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Large"/>
+                                                 }
+                                             </text>;
 
     private IEnumerable<CharacterLookup> MatchingCharacters => string.IsNullOrWhiteSpace(search)
         ? characters

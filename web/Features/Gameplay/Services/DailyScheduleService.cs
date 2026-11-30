@@ -53,7 +53,9 @@ public sealed class DailyScheduleService(
 
         database.DailyGames.AddRange(picks.Select((characterId, offset) => new DailyGame
         {
-            Id = firstDay + offset, Date = dayService.GetArchiveDate(firstDay + offset), CharacterId = characterId
+            Id = firstDay + offset,
+            Date = dayService.GetArchiveDate(firstDay + offset),
+            CharacterId = characterId
         }));
 
         await database.SaveChangesAsync(cancellationToken);

@@ -74,17 +74,18 @@
                thing read is what this round compares. *@
             <h3 class="hilo-prompt" tabindex="-1" @ref="statHeading"><span>
                 @switch (round.Stat)
-                {
-                    case HiLoStat.DayArrived:
-                        <text>@round.Hidden.Name <mark class="hilo-stat">arrived</mark> @Blank</text>
-                        break;
-                    case HiLoStat.QPhoneNumber:
-                        <text>@(round.Hidden.Name)'s <mark class="hilo-stat">QPhone number</mark> is @Blank</text>
-                        break;
-                    default:
-                        <text>@round.Hidden.Name has @Blank <mark class="hilo-stat">@StatName</mark></text>
-                        break;
-                }
+                    {
+                        case HiLoStat.DayArrived:
+                            <text>@round.Hidden.Name <mark class="hilo-stat">arrived</mark> @Blank</text>
+                            break;
+                        case HiLoStat.QPhoneNumber:
+                            <text>@(round.Hidden.Name)'s
+                                <mark class="hilo-stat">QPhone number</mark> is @Blank</text>
+                            break;
+                        default:
+                            <text>@round.Hidden.Name has @Blank <mark class="hilo-stat">@StatName</mark></text>
+                            break;
+                    }
             </span></h3>
         </div>
 
@@ -173,7 +174,7 @@
     private string PairState => given is null ? "asking" : IsCorrect ? "" : "over";
 
     // Toward the best this run has to beat; a first run with no best fills on its first point.
-    private string GoalPercent => (bestBeforeRun == 0 ? (score > 0 ? 100 : 0) : Math.Min(100, score * 100 / bestBeforeRun))
+    private string GoalPercent => (bestBeforeRun == 0 ? score > 0 ? 100 : 0 : Math.Min(100, score * 100 / bestBeforeRun))
         .ToString(CultureInfo.InvariantCulture);
 
     // The pressed outcome locks in while the others step back; on a miss the real one is marked too.
@@ -194,7 +195,8 @@
     {
         null => @<span class="hilo-blank"><span class="visually-hidden">@BlankName</span></span>,
         _ when IsCorrect => @<span class="hilo-blank filled right">@Outcome(given.Value)</span>,
-        _ => @<span><del class="hilo-blank filled wrong">@Outcome(given.Value)</del> <ins class="hilo-blank filled truth">@Outcome(round!.Answer)</ins></span>
+        _ => @<span><del class="hilo-blank filled wrong">@Outcome(given.Value)</del> <ins
+                     class="hilo-blank filled truth">@Outcome(round!.Answer)</ins></span>
     };
 
     // What a screen reader hears in place of the empty blank.

@@ -98,7 +98,10 @@ public sealed class LegacySessionColumnsMigrationTests : IAsyncLifetime
                                                  """);
         database.GameStats.Add(new GameSession
         {
-            GameId = Guid.NewGuid(), PlayerId = player, PuzzleId = 7, TargetCharacterId = 1
+            GameId = Guid.NewGuid(),
+            PlayerId = player,
+            PuzzleId = 7,
+            TargetCharacterId = 1
         });
         await database.SaveChangesAsync();
 

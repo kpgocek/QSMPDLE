@@ -88,7 +88,8 @@ app.UseStaticFiles(new StaticFileOptions
         {
             context.Context.Response.GetTypedHeaders().CacheControl = new CacheControlHeaderValue
             {
-                Public = true, MaxAge = TimeSpan.FromDays(30)
+                Public = true,
+                MaxAge = TimeSpan.FromDays(30)
             };
         }
     }

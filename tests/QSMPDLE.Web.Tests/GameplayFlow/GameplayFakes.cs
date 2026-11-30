@@ -56,7 +56,9 @@ internal sealed class InMemoryGameStateStore : IGameStateStore
         PlayerId = state.PlayerId,
         Game = new Game
         {
-            PuzzleId = state.Game.PuzzleId, TargetId = state.Game.TargetId, PortraitUrl = state.Game.PortraitUrl
+            PuzzleId = state.Game.PuzzleId,
+            TargetId = state.Game.TargetId,
+            PortraitUrl = state.Game.PortraitUrl
         },
         SessionCategory = state.SessionCategory,
         EntryPoint = state.EntryPoint,
@@ -275,7 +277,9 @@ internal static class TestSessions
     /// <summary>Arranges a stored guess directly, whatever state the session is in.</summary>
     public static void AddGuess(this GameSession session, int guessedCharacterId) => session.Guesses.Add(new GameGuess
     {
-        GameId = session.GameId, GuessOrder = session.Guesses.Count, GuessedCharacterId = guessedCharacterId
+        GameId = session.GameId,
+        GuessOrder = session.Guesses.Count,
+        GuessedCharacterId = guessedCharacterId
     });
 }
 
@@ -284,18 +288,18 @@ internal static class TestCharacters
     public static Character
         Create(int id, string name, int joinDay, int languages, string[] pronouns, string[] affiliations,
             string[] species) => new()
-    {
-        Id = id,
-        Name = name,
-        MinecraftUsername = name.ToLowerInvariant(),
-        Aliases = [],
-        PortraitId = Guid.NewGuid(),
-        Pronouns = pronouns.ToList(),
-        LanguageCount = languages,
-        Affiliations = affiliations.ToList(),
-        Species = species.ToList(),
-        JoinDayNumber = joinDay
-    };
+            {
+                Id = id,
+                Name = name,
+                MinecraftUsername = name.ToLowerInvariant(),
+                Aliases = [],
+                PortraitId = Guid.NewGuid(),
+                Pronouns = pronouns.ToList(),
+                LanguageCount = languages,
+                Affiliations = affiliations.ToList(),
+                Species = species.ToList(),
+                JoinDayNumber = joinDay
+            };
 }
 
 /// <summary>A clock the test moves by hand, for release-date and day-boundary checks.</summary>

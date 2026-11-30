@@ -109,10 +109,10 @@
 [data-theme="mike"] {
     --background: #000503;
     --raised: #1f0811;
-    
+
     --text: #fff3eb;
     --text-muted: #F7CBA3;
-    
+
     --primary: #e04767;
     --primary-dark: #851624;
     --secondary: #149920;
@@ -144,7 +144,7 @@
 
     --text: #f8ffeb;
     --text-muted: #a1bb9c;
-    
+
     --primary: #416C24;
     --primary-dark: #1a3209;
     --secondary: #D3D76D;
@@ -157,10 +157,10 @@
 [data-theme="ewron"] {
     --background: #121212;
     --raised: #241f1f;
-    
+
     --text: #E0DDD0;
     --text-muted: #b4b4b4;
-    
+
     --primary: #f1f1f1;
     --primary-dark: #909090;
     --secondary: #ff0000;
