@@ -1,8 +1,21 @@
 # Changelog
 
-Last updated: November 2026 (v 1.4.0)
+Last updated: November 2026 (v 2.0.0)
 
 Future updates may include more characters, quality upgrades, and user-requested features.
+
+## 2.0.0 | QSMPDLE 2.0
+
+- Added Hi-Lo Mode — an endless higher-or-lower run, with your best score saved
+- Added a six-guess limit to Daily and Archive games — you can now lose a day
+- Added new clues: QPhone numbers, 2026 Awards, and follower counts
+- Added new characters to the roster
+- Added a Profile page with a display name and character avatar — your name appears in shared results
+- Added Settings with colour themes, colour-blind friendly clues, and a motion preference
+- Redesigned the guess board and refreshed the layout and pages
+- Replaced the Stats page with site-wide totals in the footer
+- Improved accessibility across the game
+- Numerous stability, performance, and quality-of-life improvements
 
 ## 1.4.0 | Stability Overhaul
 

@@ -1,6 +1,6 @@
 ﻿# Getting Help
 
-Last updated: November 2026 (v 1.4.0)
+Last updated: November 2026 (v 2.0.0)
 
 ## Bugs
 
