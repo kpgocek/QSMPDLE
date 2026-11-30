@@ -4,9 +4,6 @@
         <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
         <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
         <StaticWebAssetsEnabled>true</StaticWebAssetsEnabled>
-        <!-- Railpack restores with only this file present, so the SDK cannot see .razor files and would
-             skip the package that serves _framework/blazor.web.js; request it explicitly. -->
-        <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>

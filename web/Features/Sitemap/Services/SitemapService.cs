@@ -17,6 +17,7 @@ public sealed class SitemapService(
     IDbContextFactory<ApplicationDbContext> dbContextFactory,
     IMemoryCache cache,
     IDayService dayService,
+    IGameplayAvailabilityService availability,
     TimeProvider timeProvider)
     : ISitemapService
 {
@@ -50,7 +51,8 @@ public sealed class SitemapService(
         var latestArchiveDate = archiveGames
             .Max(g => (DateOnly?)g.Date);
 
-        var staticPages = BuildStaticPages(today, latestArchiveDate);
+        var staticPages = BuildStaticPages(today, latestArchiveDate)
+            .Where(page => availability.IsNewContentRevealed() || page.Path != "/hi-lo");
 
         XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
 

@@ -15,4 +15,7 @@ public interface IGameplayAvailabilityService
 
     /// <summary>Follows the clues active on the date, so it moves with the configured premiere, not with a deployment.</summary>
     Ruleset GetRuleset(DateOnly date);
+
+    /// <summary>Hi-Lo and the player pages are revealed with the new clues, so they follow today's ruleset.</summary>
+    bool IsNewContentRevealed();
 }

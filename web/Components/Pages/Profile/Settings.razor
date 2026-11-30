@@ -6,6 +6,8 @@
 
 @inject IPreferencesService PreferencesService
 @inject ILogger<Settings> Logger
+@inject IGameplayAvailabilityService Availability
+@inject NavigationManager NavigationManager
 
 <PageTitle>Settings - QSMPDLE</PageTitle>
 
@@ -83,6 +85,14 @@
     private PlayerPreferences? preferences;
 
     // After the first render: preferences live in local storage, which prerendering can't reach.
+    // Until the new clues premiere, these pages are not announced, so a direct visit goes to the daily game.
+    protected override void OnInitialized()
+    {
+        if (!Availability.IsNewContentRevealed())
+        {
+            NavigationManager.NavigateTo("/", replace: true);
+        }
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)

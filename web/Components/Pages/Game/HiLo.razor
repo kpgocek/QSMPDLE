@@ -12,6 +12,8 @@
 @inject IJSRuntime Js
 @inject ISnackbar Snackbar
 @inject ILogger<HiLo> Logger
+@inject IGameplayAvailabilityService Availability
+@inject NavigationManager NavigationManager
 
 <PageTitle>Hi-Lo - QSMPDLE</PageTitle>
 
@@ -314,6 +316,14 @@
             </span>
         </div>;
 
+    // Until the new clues premiere, these pages are not announced, so a direct visit goes to the daily game.
+    protected override void OnInitialized()
+    {
+        if (!Availability.IsNewContentRevealed())
+        {
+            NavigationManager.NavigateTo("/", replace: true);
+        }
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
