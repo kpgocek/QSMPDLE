@@ -22,7 +22,7 @@ public sealed class LegacySessionColumnsMigrationTests : IAsyncLifetime
     private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:18").Build();
     private DbContextOptions<ApplicationDbContext> options = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await container.StartAsync();
         options = new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -43,7 +43,7 @@ public sealed class LegacySessionColumnsMigrationTests : IAsyncLifetime
         await database.Database.MigrateAsync();
     }
 
-    public Task DisposeAsync() => container.DisposeAsync().AsTask();
+    public ValueTask DisposeAsync() => container.DisposeAsync();
 
     [Fact]
     public async Task Migrate_MissedRowOfAPuzzleWithACanonicalSession_BecomesLegacyDuplicate()

@@ -157,6 +157,7 @@
     private bool isLoading;
     private bool loadFailed;
     private bool saveFailed;
+    private int saveAttempt;
     private bool focusStat;
     private bool focusRunOver;
     private bool disposed;
@@ -397,9 +398,11 @@
             focusRunOver = true;
         }
 
+        // Read before the save: a slow save after a miss can finish once New run has started a round answered right.
+        var correct = IsCorrect;
         await SaveBestAsync();
 
-        if (IsCorrect)
+        if (correct)
             await AdvanceAsync();
     }
 
@@ -410,35 +413,50 @@
             return;
 
         best = Math.Max(score, best ?? 0);
+        // Saves can overlap after a New run; only the latest one, which holds the highest best, decides the banner.
+        var attempt = ++saveAttempt;
         try
         {
             await HiLoService.RecordScoreAsync(best.Value);
-            saveFailed = false;
+            if (attempt == saveAttempt)
+                saveFailed = false;
         }
         catch (Exception exception)
         {
             Logger.LogError(exception, "Hi-Lo best score failed to save");
-            saveFailed = true;
+            if (attempt == saveAttempt)
+                saveFailed = true;
         }
     }
 
     private async Task AdvanceAsync()
     {
-        advance = new CancellationTokenSource();
+        // The page can go away while the save before this was pending.
+        if (disposed)
+            return;
+
+        var cancellation = new CancellationTokenSource();
+        advance = cancellation;
         try
         {
-            await Task.Delay(AdvanceDelay, advance.Token);
+            await Task.Delay(AdvanceDelay, cancellation.Token);
         }
         catch (OperationCanceledException)
         {
             // Skipped, or the page went away; only the second ends here.
         }
+        finally
+        {
+            // Only clear the field if a later advance hasn't replaced it.
+            if (advance == cancellation)
+                advance = null;
+
+            cancellation.Dispose();
+        }
 
         if (disposed)
             return;
 
-        advance.Dispose();
-        advance = null;
         await StartRoundAsync();
     }
 

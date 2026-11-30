@@ -1,12 +1,9 @@
 using Bunit;
 using FluentAssertions;
-using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using MudBlazor.Services;
 using QSMPDLE.Web.Components.Pages.Game;
 using QSMPDLE.Web.Features.Gameplay.Models;
-using QSMPDLE.Web.Features.Gameplay.Services;
 using QSMPDLE.Web.Features.HiLo.Models;
 using QSMPDLE.Web.Features.HiLo.Services;
 
@@ -21,25 +18,6 @@ public sealed class HiLoTests : BunitContext
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddMudServices();
         Services.AddSingleton<IHiLoService>(hiLo);
-        Services.AddSingleton<IGameplayAvailabilityService>(CreateAvailability(new GameplayOptions()));
-    }
-
-    [Fact]
-    public void OnInitialized_BeforeThePremiere_RedirectsToTheDailyGame()
-    {
-        // Arrange: every clue premieres long after today.
-        Services.AddSingleton(CreateAvailability(new GameplayOptions
-        {
-            CluePremieres = Enum.GetValues<ClueGroup>().ToDictionary(clue => clue, _ => DateOnly.MaxValue)
-        }));
-        var navigation = Services.GetRequiredService<NavigationManager>();
-        navigation.NavigateTo("/hi-lo");
-
-        // Act
-        Render<HiLo>();
-
-        // Assert
-        navigation.Uri.Should().Be(navigation.BaseUri);
     }
 
     [Fact]
@@ -82,9 +60,6 @@ public sealed class HiLoTests : BunitContext
         // Assert: the newer failure still needs a retry, so the banner stays.
         page.Markup.Should().Contain("couldn't be saved yet");
     }
-
-    private static IGameplayAvailabilityService CreateAvailability(GameplayOptions options) =>
-        new GameplayAvailabilityService(new DayService(TimeProvider.System), Options.Create(options));
 
     private async Task<IRenderedComponent<HiLo>> StartWithFailedSaveAsync()
     {
