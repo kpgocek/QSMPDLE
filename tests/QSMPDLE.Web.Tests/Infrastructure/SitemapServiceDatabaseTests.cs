@@ -2,6 +2,7 @@ using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 using QSMPDLE.Web.Features.Gameplay.Models;
 using QSMPDLE.Web.Features.Gameplay.Services;
 using QSMPDLE.Web.Features.Sitemap.Services;
@@ -18,7 +19,7 @@ public sealed class SitemapServiceDatabaseTests : IAsyncLifetime
     private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:18").Build();
     private DbContextOptions<ApplicationDbContext> options = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await container.StartAsync();
         options = new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -31,7 +32,7 @@ public sealed class SitemapServiceDatabaseTests : IAsyncLifetime
         await database.SaveChangesAsync();
     }
 
-    public Task DisposeAsync() => container.DisposeAsync().AsTask();
+    public ValueTask DisposeAsync() => container.DisposeAsync();
 
     [Fact]
     public async Task GenerateAsync_ScheduleRunsAhead_ListsOnlyOpenableArchiveDays()
@@ -45,12 +46,17 @@ public sealed class SitemapServiceDatabaseTests : IAsyncLifetime
             {
                 Id = day,
                 Date = dayService.GetArchiveDate(day),
-                CharacterId = 1,
+                CharacterId = 1
             }));
             await database.SaveChangesAsync();
         }
 
-        var service = new SitemapService(new TestDbContextFactory(options), new MemoryCache(new MemoryCacheOptions()), dayService, clock);
+        var availability = new GameplayAvailabilityService(dayService, Options.Create(new GameplayOptions
+        {
+            CluePremieres = Enum.GetValues<ClueGroup>().ToDictionary(clue => clue, _ => new DateOnly(2026, 7, 1))
+        }));
+        var service = new SitemapService(new TestDbContextFactory(options), new MemoryCache(new MemoryCacheOptions()),
+            dayService, availability, clock);
 
         // Act
         var urls = XDocument.Parse(await service.GenerateAsync()).Root!.Elements(Ns + "url")
@@ -61,9 +67,11 @@ public sealed class SitemapServiceDatabaseTests : IAsyncLifetime
             .Should().BeEquivalentTo(Enumerable.Range(1, 9).Select(day => $"https://qsmpdle.com/archive/day/{day}"));
         urls["https://qsmpdle.com/"].Should().Be("2026-06-24");
         urls["https://qsmpdle.com/archive"].Should().Be("2026-06-23");
+        urls.Should().NotContainKey("https://qsmpdle.com/hi-lo");
     }
 
-    private sealed class TestDbContextFactory(DbContextOptions<ApplicationDbContext> options) : IDbContextFactory<ApplicationDbContext>
+    private sealed class TestDbContextFactory(DbContextOptions<ApplicationDbContext> options)
+        : IDbContextFactory<ApplicationDbContext>
     {
         public ApplicationDbContext CreateDbContext() => new(options);
     }

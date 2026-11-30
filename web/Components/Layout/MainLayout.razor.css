@@ -2,9 +2,8 @@
     display: flex;
     flex-direction: column;
 
-    background:
-        radial-gradient(circle at top center, var(--surface-strong), transparent 34rem),
-        radial-gradient(circle at bottom left, var(--surface), transparent 28rem);
+    background: radial-gradient(circle at top center, var(--surface-strong), transparent 34rem),
+    radial-gradient(circle at bottom left, var(--surface), transparent 28rem);
 
     /* 100vw would include the scrollbar and push every page sideways by its width. */
     width: 100%;
@@ -34,8 +33,8 @@ main {
 }
 
 #blazor-error-ui {
-    background: var(--primary-black);
-    color: var(--white);
+    background: var(--raised);
+    color: var(--text);
     border-top: .125rem solid var(--wrong);
     bottom: 0;
     box-sizing: border-box;
@@ -72,7 +71,7 @@ main {
 .footer-logo {
     font-family: "Crafter", sans-serif;
     font-size: 1.5rem;
-    color: var(--white);
+    color: var(--text);
 }
 
 .footer-links {

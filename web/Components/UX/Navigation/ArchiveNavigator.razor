@@ -1,16 +1,20 @@
 @using MudBlazor
+@using QSMPDLE.Web.Features.Archive.Models
+@using QSMPDLE.Web.Features.Archive.Services
 @inject NavigationManager NavigationManager
-@inject QSMPDLE.Web.Features.Archive.Services.IArchiveStatusService StatusService
+@inject IArchiveStatusService StatusService
 @inject ILogger<ArchiveNavigator> Logger
 
 <div class="archive-navigator">
     <MudPaper Class="pa-1">
 
         <MudDatePicker PickerVariant="PickerVariant.Static" Orientation="Orientation.Portrait" Color="Color.Default"
-                       ShowToolbar="false" Date="@SelectedDate" DateChanged="OnDateSelected" MinDate="@MinDate" MaxDate="@MaxDate"
-                       AutoClose="true" AdditionalDateClassesFunc="GetDateClasses" PickerOpened="OnPickerOpened" PickerMonthChanged="OnPickerMonthChanged" />
+                       ShowToolbar="false" Date="@SelectedDate" DateChanged="OnDateSelected" MinDate="@MinDate"
+                       MaxDate="@MaxDate"
+                       AutoClose="true" AdditionalDateClassesFunc="GetDateClasses" PickerOpened="OnPickerOpened"
+                       PickerMonthChanged="OnPickerMonthChanged"/>
 
-        @if (_loadFailed)
+        @if (loadFailed)
         {
             <p class="mb-2 text-center" role="status">We couldn't load your results for this month.</p>
         }
@@ -19,17 +23,13 @@
 </div>
 
 @code {
-    [Parameter]
-    public int CurrentDay { get; set; }
+    [Parameter] public int CurrentDay { get; set; }
 
-    [Parameter]
-    public int MaxDay { get; set; }
+    [Parameter] public int MaxDay { get; set; }
 
-    [Parameter]
-    public DateOnly FirstDay { get; set; }
+    [Parameter] public DateOnly FirstDay { get; set; }
 
-    [Parameter]
-    public EventCallback DateSelected { get; set; }
+    [Parameter] public EventCallback DateSelected { get; set; }
 
     private DateTime? SelectedDate => FirstDay.AddDays(CurrentDay - 1).ToDateTime(TimeOnly.MinValue);
 
@@ -44,17 +44,17 @@
     }
 
     // In-memory cache: archiveDay (1-based) -> DayStatus
-    private readonly Dictionary<int, QSMPDLE.Web.Features.Archive.Models.DayStatus> _dayStatuses = new();
+    private readonly Dictionary<int, DayStatus> dayStatuses = new();
 
     // Keep track of which months (year*100 + month) we've loaded to avoid duplicate network calls
-    private readonly HashSet<int> _loadedMonthKeys = new();
+    private readonly HashSet<int> loadedMonthKeys = new();
 
     // Track ongoing month-load tasks to prevent duplicate concurrent requests for the same month
-    private readonly Dictionary<int, System.Threading.Tasks.Task> _ongoingLoads = new();
+    private readonly Dictionary<int, Task> ongoingLoads = new();
 
-    private readonly object _loadLock = new();
+    private readonly object loadLock = new();
 
-    private bool _loadFailed;
+    private bool loadFailed;
 
     private void OnDateSelected(DateTime? date)
     {
@@ -69,17 +69,19 @@
             NavigationManager.NavigateTo($"/archive/day/{dayNumber}");
             DateSelected.InvokeAsync();
         }
-
     }
 
-    private DateOnly? _loadOnFirstRender;
+    private DateOnly? loadOnFirstRender;
 
-    public Task RefreshDayAsync(int dayNumber) => InvokeAsync(() => LoadStatusesForDayAsync(FirstDay.AddDays(dayNumber - 1)));
+    public Task RefreshDayAsync(int dayNumber)
+    {
+        return InvokeAsync(() => LoadStatusesForDayAsync(FirstDay.AddDays(dayNumber - 1)));
+    }
 
     protected override Task OnInitializedAsync()
     {
         var selected = SelectedDate ?? DateTime.UtcNow;
-        _loadOnFirstRender = DateOnly.FromDateTime(selected);
+        loadOnFirstRender = DateOnly.FromDateTime(selected);
 
         return Task.CompletedTask;
     }
@@ -89,17 +91,17 @@
         if (!firstRender)
             return;
 
-        if (_loadOnFirstRender.HasValue)
+        if (loadOnFirstRender.HasValue)
         {
-            await LoadMonthForDateAsync(_loadOnFirstRender.Value);
-            _loadOnFirstRender = null;
+            await LoadMonthForDateAsync(loadOnFirstRender.Value);
+            loadOnFirstRender = null;
             await InvokeAsync(StateHasChanged);
         }
     }
 
     private async Task OnPickerOpened()
     {
-        if (_loadOnFirstRender.HasValue)
+        if (loadOnFirstRender.HasValue)
             return;
 
         // When picker opens, ensure the visible month (fallback to selected date) is loaded.
@@ -130,7 +132,7 @@
                 var archiveDay = day.DayNumber - FirstDay.DayNumber + 1;
                 if (archiveDay >= 1 && archiveDay <= MaxDay)
                 {
-                    _dayStatuses[archiveDay] = kv.Value;
+                    dayStatuses[archiveDay] = kv.Value;
                 }
             }
         }
@@ -141,7 +143,7 @@
         catch (Exception exception)
         {
             Logger.LogWarning(exception, "Archive day status failed to load");
-            _loadFailed = true;
+            loadFailed = true;
         }
 
         await InvokeAsync(StateHasChanged);
@@ -163,49 +165,47 @@
         }
 
         // Prefer explicit statuses from the cache. If not present, treat as NotStarted per plan.
-        if (_dayStatuses.TryGetValue(archiveDay, out var status))
+        if (dayStatuses.TryGetValue(archiveDay, out var status))
         {
             switch (status)
             {
-                case QSMPDLE.Web.Features.Archive.Models.DayStatus.Won:
+                case DayStatus.Won:
                     return "archive-won";
-                case QSMPDLE.Web.Features.Archive.Models.DayStatus.Lost:
+                case DayStatus.Lost:
                     return "archive-lost";
-                case QSMPDLE.Web.Features.Archive.Models.DayStatus.InProgress:
+                case DayStatus.InProgress:
                     return "archive-inprogress";
-                case QSMPDLE.Web.Features.Archive.Models.DayStatus.NotStarted:
+                case DayStatus.NotStarted:
                 default:
                     return "archive-notstarted";
             }
         }
-        else
-        {
-            // Not yet loaded: show NotStarted as the safe default. Loading of months is triggered separately.
-            return "archive-notstarted";
-        }
+
+        // Not yet loaded: show NotStarted as the safe default. Loading of months is triggered separately.
+        return "archive-notstarted";
     }
 
     // Public method to load statuses for the month containing `date`.
     // Performs a single batched call per month and prevents duplicate concurrent requests.
-    public async System.Threading.Tasks.Task LoadMonthForDateAsync(DateOnly date)
+    public async Task LoadMonthForDateAsync(DateOnly date)
     {
         var monthKey = date.Year * 100 + date.Month;
 
-        System.Threading.Tasks.Task loadTask;
+        Task loadTask;
 
-        lock (_loadLock)
+        lock (loadLock)
         {
-            if (_loadedMonthKeys.Contains(monthKey))
+            if (loadedMonthKeys.Contains(monthKey))
                 return;
 
-            if (_ongoingLoads.TryGetValue(monthKey, out var existing))
+            if (ongoingLoads.TryGetValue(monthKey, out var existing))
             {
                 loadTask = existing;
             }
             else
             {
                 loadTask = LoadMonthAsync(date, monthKey);
-                _ongoingLoads[monthKey] = loadTask;
+                ongoingLoads[monthKey] = loadTask;
             }
         }
 
@@ -215,9 +215,9 @@
         }
         finally
         {
-            lock (_loadLock)
+            lock (loadLock)
             {
-                _ongoingLoads.Remove(monthKey);
+                ongoingLoads.Remove(monthKey);
             }
         }
     }
@@ -239,16 +239,16 @@
                 var archiveDay = day.DayNumber - FirstDay.DayNumber + 1;
                 if (archiveDay >= 1 && archiveDay <= MaxDay)
                 {
-                    _dayStatuses[archiveDay] = kv.Value;
+                    dayStatuses[archiveDay] = kv.Value;
                 }
             }
 
-            lock (_loadLock)
+            lock (loadLock)
             {
-                _loadedMonthKeys.Add(monthKey);
+                loadedMonthKeys.Add(monthKey);
             }
 
-            _loadFailed = false;
+            loadFailed = false;
         }
         catch (Exception exception) when (exception is JSDisconnectedException or OperationCanceledException)
         {
@@ -258,11 +258,12 @@
         {
             // The month is not marked as loaded, so opening it again retries.
             Logger.LogWarning(exception, "Archive month statuses failed to load");
-            _loadFailed = true;
+            loadFailed = true;
         }
         finally
         {
             await InvokeAsync(StateHasChanged);
         }
     }
+
 }

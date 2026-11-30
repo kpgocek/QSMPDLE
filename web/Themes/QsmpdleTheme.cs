@@ -12,7 +12,6 @@ public static class QsmpdleTheme
         {
             Primary = "#16BAFF",
             Secondary = "#7cf1c4",
-
             Success = "#2FBB36",
             Warning = "#FFA056",
             Error = "#CC284C",
@@ -21,19 +20,14 @@ public static class QsmpdleTheme
             PrimaryContrastText = "#010a1e",
             SuccessContrastText = "#010a1e",
             WarningContrastText = "#010a1e",
-
             Background = "#010a1e",
             Surface = "#0A2C5E",
-
             TextPrimary = "#FAFBFC",
             TextSecondary = "#CACBCC",
-
             AppbarBackground = "#0A2C5E",
             DrawerBackground = "#010a1e",
-
             ActionDefault = "#FAFBFC",
             ActionDisabled = "#666666",
-
             LinesDefault = "rgba(250,251,252,0.12)"
         },
 
@@ -56,21 +50,4 @@ public static class QsmpdleTheme
             Overline = { FontFamily = BodyFont }
         }
     };
-
-    // Declared after Theme: static fields initialize in textual order.
-    public static readonly string[] ChartPalette =
-    [
-        Theme.PaletteDark.Primary.ToString(),
-        Theme.PaletteDark.Secondary.ToString(),
-        Theme.PaletteDark.Success.ToString(),
-        Theme.PaletteDark.Warning.ToString(),
-        Theme.PaletteDark.PrimaryLighten,
-        Theme.PaletteDark.SuccessLighten,
-        Theme.PaletteDark.WarningLighten,
-        Theme.PaletteDark.SecondaryLighten,
-        Theme.PaletteDark.PrimaryDarken,
-        Theme.PaletteDark.SuccessDarken,
-        Theme.PaletteDark.WarningDarken,
-        Theme.PaletteDark.SecondaryDarken
-    ];
 }

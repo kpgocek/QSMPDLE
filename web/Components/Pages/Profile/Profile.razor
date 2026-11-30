@@ -1,78 +1,150 @@
-@page "/profile"
-@rendermode InteractiveServer
-
+@page "/player"
 @using MudBlazor
-@using QSMPDLE.Web.Features.Gameplay.Models
+@using QSMPDLE.Web.Components.Statistics
 @using QSMPDLE.Web.Features.Personalization.Models
 @using QSMPDLE.Web.Features.Personalization.Services
 @using QSMPDLE.Web.Infrastructure.Persistence
+@rendermode InteractiveServer
 
 @inject IPreferencesService PreferencesService
 @inject ICharacterStore CharacterStore
 @inject TimeProvider TimeProvider
 @inject ILogger<Profile> Logger
+@inject IGameplayAvailabilityService Availability
+@inject NavigationManager NavigationManager
 
 <PageTitle>Profile - QSMPDLE</PageTitle>
 
-<div class="identity">
-    @if (_avatar is not null)
+<WebPage>
+    @* Editing happens in place: the avatar frame opens the picker and the name becomes its own field. *@
+    <div class="identity">
+        @if (editing && this.preferences is { } preferences)
+        {
+            <button type="button" class="avatar avatar-button" popovertarget="avatar-picker"
+                    aria-label="@($"Avatar: {avatar?.Name ?? "none"}. Change avatar")"
+                    disabled="@(characters.Count == 0)">
+                @AvatarContent
+                <span class="avatar-caret" aria-hidden="true">
+                    <MudIcon Icon="@Icons.Material.Filled.ArrowDropDown" Size="Size.Small"/>
+                </span>
+            </button>
+            <div class="name-field">
+                @* Saved on Enter or when the field loses focus. *@
+                <input @ref="nameInput" class="name-input" aria-label="Name" aria-describedby="name-note"
+                       placeholder="Player" maxlength="@PlayerPreferences.MaxNameLength"
+                       value="@preferences.DisplayName" @onchange="@(e => SetNameAsync(e.Value as string))"/>
+                <p id="name-note" class="name-note">Shown in share text instead of "I". Saved in this browser only.</p>
+            </div>
+        }
+        else
+        {
+            @* The frame holds its place without an avatar, so picking one doesn't shift the name. *@
+            <span class="avatar" aria-hidden="true">@AvatarContent</span>
+            @* Only shown here: with no name set, share text still says "I". *@
+            <h2>@(this.preferences?.DisplayName ?? "Player")</h2>
+        }
+        @if (this.preferences is not null)
+        {
+            <MudIconButton Icon="@(editing ? Icons.Material.Filled.Check : Icons.Material.Filled.Edit)"
+                           OnClick="ToggleEditing" Size="Size.Medium"
+                           aria-label="@(editing ? "Done editing" : "Edit profile")"/>
+        }
+    </div>
+
+    @if (editing)
     {
-        <img src="@CharacterUrlHelper.GetHeadSrc(_avatar)" alt="" width="64" height="64" />
+        @* A native popover: light dismiss, Escape and focus return come from the browser. *@
+        <div id="avatar-picker" class="picker" popover role="dialog" aria-label="Choose an avatar">
+            @* autofocus: the browser moves focus here each time the popover opens. *@
+            <input type="search" class="picker-search" placeholder="Search characters" aria-label="Search characters"
+                   autofocus
+                   @bind="search" @bind:event="oninput"/>
+            <ul class="picker-list">
+                @if (string.IsNullOrWhiteSpace(search))
+                {
+                    <li>
+                        <button type="button" popovertarget="avatar-picker" popovertargetaction="hide"
+                                aria-pressed="@(avatar is null ? "true" : "false")"
+                                @onclick="@(() => SetAvatarAsync(null))">
+                            <span class="picker-head"><MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small"/></span>
+                            No avatar
+                        </button>
+                    </li>
+                }
+                @foreach (var character in MatchingCharacters)
+                {
+                    <li>
+                        <button type="button" popovertarget="avatar-picker" popovertargetaction="hide"
+                                aria-pressed="@(character.Id == avatar?.Id ? "true" : "false")"
+                                @onclick="@(() => SetAvatarAsync(character))">
+                            <img class="picker-head" src="@CharacterUrlHelper.GetHeadSrc(character)" alt="" width="24"
+                                 height="24" loading="lazy"/>
+                            @character.Name
+                        </button>
+                    </li>
+                }
+            </ul>
+            @if (!MatchingCharacters.Any())
+            {
+                <p class="picker-empty">No character matches "@search.Trim()".</p>
+            }
+        </div>
     }
-    <h2>@(_preferences?.DisplayName ?? "Profile")</h2>
-    @if (_preferences is not null)
-    {
-        <MudIconButton Icon="@(_editing ? Icons.Material.Filled.Check : Icons.Material.Filled.Edit)"
-                       OnClick="@(() => _editing = !_editing)" Size="Size.Medium"
-                       aria-label="@(_editing ? "Done editing" : "Edit profile")"
-                       aria-expanded="@(_editing ? "true" : "false")" aria-controls="profile-details" />
-    }
-</div>
 
-@if (_editing && _preferences is { } preferences)
-{
-    <WebPage>
-        <section id="profile-details" aria-label="Edit profile">
-            <p class="setting-note">Saved in this browser only.</p>
-
-            @* Saved on Enter or when the field loses focus. *@
-            <MudTextField T="string" Label="Name" Value="preferences.DisplayName" ValueChanged="SetNameAsync"
-                          MaxLength="PlayerPreferences.MaxNameLength" Variant="Variant.Outlined"
-                          HelperText="Used in share text instead of &quot;I&quot;" Class="setting" />
-
-            <MudAutocomplete T="CharacterLookup" Label="Avatar" Value="_avatar" ValueChanged="SetAvatarAsync"
-                             SearchFunc="SearchAvatarsAsync" ToStringFunc="@(character => character?.Name)"
-                             Clearable="true" MaxItems="null" Variant="Variant.Outlined" Class="setting"
-                             Disabled="@(_characters.Count == 0)">
-                <ItemTemplate Context="character">
-                    <span class="avatar-option">
-                        <img src="@CharacterUrlHelper.GetHeadSrc(character)" alt="" width="24" height="24" loading="lazy" />
-                        @character.Name
-                    </span>
-                </ItemTemplate>
-            </MudAutocomplete>
-        </section>
-    </WebPage>
-}
+    <PlayerStatsPanel/>
+</WebPage>
 
 @code {
-    private PlayerPreferences? _preferences;
-    private IReadOnlyList<CharacterLookup> _characters = [];
-    private CharacterLookup? _avatar;
-    private bool _editing;
+    private PlayerPreferences? preferences;
+    private IReadOnlyList<CharacterLookup> characters = [];
+    private CharacterLookup? avatar;
+    private bool editing;
+    private bool focusName;
+    private string search = "";
+    private ElementReference nameInput;
+
+    private RenderFragment AvatarContent => @<text>
+                                                 @if (avatar is not null)
+                                                 {
+                                                     <img src="@CharacterUrlHelper.GetHeadSrc(avatar)" alt="" width="64"
+                                                          height="64"/>
+                                                 }
+                                                 else
+                                                 {
+                                                     <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Large"/>
+                                                 }
+                                             </text>;
+
+    private IEnumerable<CharacterLookup> MatchingCharacters => string.IsNullOrWhiteSpace(search)
+        ? characters
+        : characters.Where(character => character.Name.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase));
 
     // After the first render: preferences live in local storage, which prerendering can't reach.
+    // Until the new clues premiere, these pages are not announced, so a direct visit goes to the daily game.
+    protected override void OnInitialized()
+    {
+        if (!Availability.IsNewContentRevealed())
+        {
+            NavigationManager.NavigateTo("/", replace: true);
+        }
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (focusName)
+        {
+            focusName = false;
+            await nameInput.FocusAsync();
+        }
+
         if (!firstRender)
             return;
 
-        _preferences = await PreferencesService.GetAsync();
+        preferences = await PreferencesService.GetAsync();
         try
         {
             // Only released characters can be picked, so the avatar never gives one away early.
-            _characters = await CharacterStore.GetLookupsAvailableOnAsync(DateOnly.FromDateTime(TimeProvider.GetUtcNow().UtcDateTime));
-            _avatar = _characters.FirstOrDefault(character => character.Id == _preferences.AvatarCharacterId);
+            characters = await CharacterStore.GetLookupsAvailableOnAsync(DateOnly.FromDateTime(TimeProvider.GetUtcNow().UtcDateTime));
+            avatar = characters.FirstOrDefault(character => character.Id == preferences.AvatarCharacterId);
         }
         catch (Exception exception)
         {
@@ -83,25 +155,30 @@
         StateHasChanged();
     }
 
-    private Task SetNameAsync(string? name) => SaveAsync(_preferences! with { DisplayName = name });
+    private Task SetNameAsync(string? name)
+    {
+        return SaveAsync(preferences! with { DisplayName = name });
+    }
 
     private async Task SetAvatarAsync(CharacterLookup? character)
     {
-        _avatar = character;
-        await SaveAsync(_preferences! with { AvatarCharacterId = character?.Id });
+        avatar = character;
+        await SaveAsync(preferences! with { AvatarCharacterId = character?.Id });
     }
 
-    private Task<IEnumerable<CharacterLookup>> SearchAvatarsAsync(string? text, CancellationToken cancellationToken) =>
-        Task.FromResult(string.IsNullOrWhiteSpace(text)
-            ? _characters
-            : _characters.Where(character => character.Name.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase)));
+    private void ToggleEditing()
+    {
+        editing = !editing;
+        focusName = editing;
+        search = "";
+    }
 
     private async Task SaveAsync(PlayerPreferences preferences)
     {
-        _preferences = preferences;
+        this.preferences = preferences;
         try
         {
-            _preferences = await PreferencesService.SaveAsync(preferences);
+            this.preferences = await PreferencesService.SaveAsync(preferences);
         }
         catch (Exception exception)
         {
@@ -109,4 +186,5 @@
             Logger.LogWarning(exception, "Preferences failed to save");
         }
     }
+
 }
