@@ -18,7 +18,7 @@ public sealed class SitemapServiceDatabaseTests : IAsyncLifetime
     private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:18").Build();
     private DbContextOptions<ApplicationDbContext> options = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await container.StartAsync();
         options = new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -31,7 +31,7 @@ public sealed class SitemapServiceDatabaseTests : IAsyncLifetime
         await database.SaveChangesAsync();
     }
 
-    public Task DisposeAsync() => container.DisposeAsync().AsTask();
+    public ValueTask DisposeAsync() => container.DisposeAsync();
 
     [Fact]
     public async Task GenerateAsync_ScheduleRunsAhead_ListsOnlyOpenableArchiveDays()
@@ -45,12 +45,13 @@ public sealed class SitemapServiceDatabaseTests : IAsyncLifetime
             {
                 Id = day,
                 Date = dayService.GetArchiveDate(day),
-                CharacterId = 1,
+                CharacterId = 1
             }));
             await database.SaveChangesAsync();
         }
 
-        var service = new SitemapService(new TestDbContextFactory(options), new MemoryCache(new MemoryCacheOptions()), dayService, clock);
+        var service = new SitemapService(new TestDbContextFactory(options), new MemoryCache(new MemoryCacheOptions()),
+            dayService, clock);
 
         // Act
         var urls = XDocument.Parse(await service.GenerateAsync()).Root!.Elements(Ns + "url")
@@ -63,7 +64,8 @@ public sealed class SitemapServiceDatabaseTests : IAsyncLifetime
         urls["https://qsmpdle.com/archive"].Should().Be("2026-06-23");
     }
 
-    private sealed class TestDbContextFactory(DbContextOptions<ApplicationDbContext> options) : IDbContextFactory<ApplicationDbContext>
+    private sealed class TestDbContextFactory(DbContextOptions<ApplicationDbContext> options)
+        : IDbContextFactory<ApplicationDbContext>
     {
         public ApplicationDbContext CreateDbContext() => new(options);
     }

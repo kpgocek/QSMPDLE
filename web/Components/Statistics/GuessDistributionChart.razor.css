@@ -1,0 +1,51 @@
+h4 {
+    margin: 1rem 0 .5rem;
+    color: var(--text-muted);
+    font-size: .75rem;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.empty {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .875rem;
+}
+
+.distribution {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.distribution li {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.guess-number {
+    width: 1rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.bar-track {
+    flex: 1;
+}
+
+/* The same bars as the end-of-game dialog; min-width keeps a zero count readable. */
+.bar {
+    display: block;
+    min-width: 2rem;
+    padding: .125rem .5rem;
+    background: var(--panel-strong);
+    font-weight: 700;
+    text-align: right;
+}

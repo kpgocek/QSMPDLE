@@ -7,6 +7,8 @@ using QSMPDLE.Web.Components;
 using QSMPDLE.Web.Diagnostics;
 using QSMPDLE.Web.Features.Archive;
 using QSMPDLE.Web.Features.Gameplay;
+using QSMPDLE.Web.Features.HiLo;
+using QSMPDLE.Web.Features.Personalization;
 using QSMPDLE.Web.Features.Sitemap;
 using QSMPDLE.Web.Features.Statistics;
 using QSMPDLE.Web.Infrastructure;
@@ -39,6 +41,8 @@ builder.Services.AddGameplay();
 builder.Services.AddStatistics();
 builder.Services.AddArchive();
 builder.Services.AddSitemap();
+builder.Services.AddPersonalization();
+builder.Services.AddHiLo();
 
 builder.Services
     .AddRazorComponents()
@@ -57,7 +61,7 @@ var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseExceptionHandler("/Error", true);
     app.UseHsts();
 }
 
@@ -111,7 +115,9 @@ static string ResolveConnectionString(IConfiguration configuration)
 {
     var connectionString = configuration.GetConnectionString("qsmpdle");
     if (!string.IsNullOrWhiteSpace(connectionString))
+    {
         return ApplyPoolSettings(new NpgsqlConnectionStringBuilder(connectionString), configuration);
+    }
 
     var host = configuration["PGHOST"];
     if (string.IsNullOrWhiteSpace(host))
@@ -121,14 +127,15 @@ static string ResolveConnectionString(IConfiguration configuration)
             + "In production set the PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD variables.");
     }
 
-    return ApplyPoolSettings(new NpgsqlConnectionStringBuilder
-    {
-        Host = host,
-        Port = int.TryParse(configuration["PGPORT"], out var port) ? port : 5432,
-        Database = configuration["PGDATABASE"],
-        Username = configuration["PGUSER"],
-        Password = configuration["PGPASSWORD"]
-    }, configuration);
+    return ApplyPoolSettings(
+        new NpgsqlConnectionStringBuilder
+        {
+            Host = host,
+            Port = int.TryParse(configuration["PGPORT"], out var port) ? port : 5432,
+            Database = configuration["PGDATABASE"],
+            Username = configuration["PGUSER"],
+            Password = configuration["PGPASSWORD"]
+        }, configuration);
 }
 
 // Cap the pool below Postgres' max_connections (~100 on Railway) so a spike queues briefly
@@ -141,15 +148,17 @@ static string ApplyPoolSettings(NpgsqlConnectionStringBuilder builder, IConfigur
     return builder.ConnectionString;
 }
 
-static bool IsBrowserCacheableAsset(string extension) =>
-    extension.Equals(".webp", StringComparison.OrdinalIgnoreCase)
-    || extension.Equals(".png", StringComparison.OrdinalIgnoreCase)
-    || extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase)
-    || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase)
-    || extension.Equals(".gif", StringComparison.OrdinalIgnoreCase)
-    || extension.Equals(".woff2", StringComparison.OrdinalIgnoreCase)
-    || extension.Equals(".ttf", StringComparison.OrdinalIgnoreCase)
-    || extension.Equals(".css", StringComparison.OrdinalIgnoreCase)
-    || extension.Equals(".js", StringComparison.OrdinalIgnoreCase)
-    || extension.Equals(".br", StringComparison.OrdinalIgnoreCase)
-    || extension.Equals(".gz", StringComparison.OrdinalIgnoreCase);
+static bool IsBrowserCacheableAsset(string extension)
+{
+    return extension.Equals(".webp", StringComparison.OrdinalIgnoreCase)
+           || extension.Equals(".png", StringComparison.OrdinalIgnoreCase)
+           || extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase)
+           || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase)
+           || extension.Equals(".gif", StringComparison.OrdinalIgnoreCase)
+           || extension.Equals(".woff2", StringComparison.OrdinalIgnoreCase)
+           || extension.Equals(".ttf", StringComparison.OrdinalIgnoreCase)
+           || extension.Equals(".css", StringComparison.OrdinalIgnoreCase)
+           || extension.Equals(".js", StringComparison.OrdinalIgnoreCase)
+           || extension.Equals(".br", StringComparison.OrdinalIgnoreCase)
+           || extension.Equals(".gz", StringComparison.OrdinalIgnoreCase);
+}
