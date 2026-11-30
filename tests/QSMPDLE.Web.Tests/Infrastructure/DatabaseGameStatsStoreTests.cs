@@ -16,7 +16,7 @@ public sealed class DatabaseGameStatsStoreTests : IAsyncLifetime
     private DbContextOptions<ApplicationDbContext> options = null!;
     private DatabaseGameStatsStore store = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await container.StartAsync();
         options = new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -28,7 +28,7 @@ public sealed class DatabaseGameStatsStoreTests : IAsyncLifetime
         store = new DatabaseGameStatsStore(new TestDbContextFactory(options));
     }
 
-    public Task DisposeAsync() => container.DisposeAsync().AsTask();
+    public ValueTask DisposeAsync() => container.DisposeAsync();
 
     [Theory]
     [InlineData(SessionCategory.CanonicalPuzzle)]

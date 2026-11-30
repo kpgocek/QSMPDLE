@@ -24,7 +24,7 @@ public sealed class AnalyticsViewsTests : IAsyncLifetime
 
     private int Today => dayService.GetTodayDayNumber();
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await container.StartAsync();
         options = new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -32,7 +32,7 @@ public sealed class AnalyticsViewsTests : IAsyncLifetime
             .Options;
     }
 
-    public Task DisposeAsync() => container.DisposeAsync().AsTask();
+    public ValueTask DisposeAsync() => container.DisposeAsync();
 
     [Fact]
     public async Task Migrate_ExistingDataWithDuplicates_IsKeptAndLabelledUnknown()
