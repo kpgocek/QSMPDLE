@@ -1,6 +1,7 @@
 @page "/how-to-play"
 @using MudBlazor
 @using QSMPDLE.Web.Components.Game.Modules
+@using QSMPDLE.Web.Components.UX.StatDisplay
 @using QSMPDLE.Web.Infrastructure.Persistence
 
 @inject IGameplayAvailabilityService Availability
@@ -13,22 +14,28 @@
     <h2>How to Play</h2>
 
     <p class="info">
-        Last updated: June 2026
+        Last updated: November 2026
     </p>
 
     <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Outlined" Class="mb-6">
-        <strong>TL;DR:</strong> Guess today's QSMP2 character in 6 attempts.
+        <strong>TL;DR:</strong> Guess today's QSMP2 character in @GameRules.MaxGuesses attempts.
     </MudAlert>
 
     <section class="mb-5">
         <h3>Make a Guess</h3>
 
         <p>
-            Start typing a character name and select one from the list.
+            Start typing a character name and pick one from the list. Picking a name sends the guess straight away.
         </p>
 
         <p>
-            After every guess, each attribute is compared with the hidden character.
+            After every guess, each clue is compared with the hidden character. Tap a guessed character's name
+            to see their clues in full.
+        </p>
+
+        <p>
+            You have @GameRules.MaxGuesses guesses. If none of them is right, the answer is revealed and the day
+            counts as a loss.
         </p>
     </section>
 
@@ -40,40 +47,46 @@
             }
         </div>
 
-        <div>
-            <p>
-                <MudChip T="string" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="color">
-                    <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" aria-hidden="true"/>
-                    <span class="visually-hidden">Tick</span>
-                </MudChip>
-                means an exact match.
-            </p>
-            <p>
-                <MudChip T="string" Color="Color.Error" Variant="Variant.Filled" Size="Size.Small" Class="color">
-                    <MudIcon Icon="@Icons.Material.Filled.Close" Size="Size.Small" aria-hidden="true"/>
-                    <span class="visually-hidden">Cross</span>
-                </MudChip>
-                means the attribute does not match at all.
-            </p>
-            <p>
-                <MudChip T="string" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small" Class="color">
-                    <MudIcon Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" aria-hidden="true"/>
-                    <MudIcon Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" aria-hidden="true"/>
-                    <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Size="Size.Small" aria-hidden="true"/>
-                    <MudIcon Icon="@Icons.Material.Filled.ArrowBack" Size="Size.Small" aria-hidden="true"/>
-                    <span class="visually-hidden">Arrows</span>
-                </MudChip>
-                means the answer is higher, lower, later or earlier than provided.
-            </p>
-            <p>
-                <MudChip T="string" Color="Color.Warning" Variant="Variant.Filled" Size="Size.Small" Class="color">
-                    <MudIcon Icon="@Icons.Material.Filled.Contrast" Size="Size.Small" aria-hidden="true"/>
-                    <span class="visually-hidden">Half circle</span>
-                </MudChip>
-                means the attribute is partially correct (have at least one element of the answer).
-            </p>
-        </div>
+        <ul class="legend">
+            <li><GuessChip Result="ComparisonResult.Correct">Exact match</GuessChip></li>
+            <li><GuessChip Result="ComparisonResult.Partial">Partly matches</GuessChip> at least one value is shared</li>
+            <li><GuessChip Result="ComparisonResult.Wrong">No match</GuessChip></li>
+            <li>
+                <GuessChip Result="ComparisonResult.More">More</GuessChip>
+                <GuessChip Result="ComparisonResult.Less">Fewer</GuessChip>
+                the answer has more or fewer
+            </li>
+            <li>
+                <GuessChip Result="ComparisonResult.Later">Later</GuessChip>
+                <GuessChip Result="ComparisonResult.Earlier">Earlier</GuessChip>
+                the answer joined later or earlier
+            </li>
+        </ul>
 
+        <p>
+            Hard to tell the colours apart? Turn on colour-blind friendly clues in
+            <a href="player/settings">Settings</a>.
+        </p>
+    </section>
+
+    <section class="mb-5">
+        <h3>The Clues</h3>
+
+        <ul>
+            <li><strong>Pronouns</strong>: including "Any".</li>
+            <li><strong>Species</strong>: Human, Not Human or Unknown.</li>
+            <li><strong>Languages</strong>: how many languages they speak, with 4 or more grouped together.</li>
+            <li><strong>Joined</strong>: the day they joined the server.</li>
+            @if (ActiveClues.Contains(ClueGroup.QPhone))
+            {
+                <li><strong>QPhone</strong>: whether they have a QPhone.</li>
+            }
+            @if (ActiveClues.Contains(ClueGroup.Award2026))
+            {
+                <li><strong>Award '26</strong>: whether they won a QSMP Award in 2026.</li>
+            }
+            <li><strong>Affiliations</strong>: the groups they belong to.</li>
+        </ul>
     </section>
 
     <section class="mb-5">
@@ -83,19 +96,22 @@
             The portrait starts heavily blurred and becomes clearer with every guess.
             Even incorrect guesses reveal more of the image.
         </p>
-
     </section>
 
     <section class="mb-5">
         <h3>Game Modes</h3>
 
         <p>
-            <strong>DAILY</strong> — everyone receives the same character each day.
+            <strong>DAILY</strong>: everyone gets the same character each day. A new one arrives at midnight UTC.
+            Win on consecutive days to build your streak.
         </p>
 
         <p>
-            <strong>PRACTICE</strong> — play unlimited random rounds without
-            affecting your daily streak.
+            <strong>PRACTICE</strong>: play unlimited random rounds without affecting your daily streak.
+        </p>
+
+        <p>
+            <strong>ARCHIVE</strong>: play any past day you missed, or finish one you started.
         </p>
     </section>
 </WebPage>
