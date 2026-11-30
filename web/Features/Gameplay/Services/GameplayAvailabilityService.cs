@@ -15,4 +15,6 @@ public sealed class GameplayAvailabilityService(IDayService dayService, IOptions
             .ToHashSet();
 
     public Ruleset GetRuleset(DateOnly date) => GetActiveClues(date).Count > 0 ? Ruleset.V2 : Ruleset.Classic;
+
+    public bool IsNewContentRevealed() => GetRuleset(GetEffectiveDate(null)) == Ruleset.V2;
 }

@@ -5,6 +5,7 @@
 @inject NavigationManager Nav
 @inject IDialogService DialogService
 @inject IDayService DayService
+@inject IGameplayAvailabilityService Availability
 
 <header class="topbar">
     <div class="topbar-container" id="game-top">
@@ -18,22 +19,25 @@
         </div>
 
         <nav id="site-nav" class="links @MenuVisibilityClass" aria-label="Main">
-            <div class="links-row">
-                <a href="/" class="@(IsClassic ? "active" : null)"
-                   aria-current="@(IsClassic ? "true" : null)">Classic</a>
+            @if (IsRevealed)
+            {
+                <div class="links-row">
+                    <a href="/" class="@(IsClassic ? "active" : null)"
+                       aria-current="@(IsClassic ? "true" : null)">Classic</a>
 
-                <span class="separator">•</span>
+                    <span class="separator">•</span>
 
-                <NavLink href="/hi-lo">
-                    Hi-Lo <span class="nav-new">New</span>
-                </NavLink>
+                    <NavLink href="/hi-lo">
+                        Hi-Lo <span class="nav-new">New</span>
+                    </NavLink>
 
-                <span class="separator">•</span>
+                    <span class="separator">•</span>
 
-                <NavLink href="/player">
-                    Player
-                </NavLink>
-            </div>
+                    <NavLink href="/player">
+                        Player
+                    </NavLink>
+                </div>
+            }
 
             @if (IsHiLo)
             {
@@ -93,9 +97,11 @@
 @code {
     private string ArchiveLink => DayService.GetYesterdayArchiveLink();
 
-    private bool IsHiLo => IsAt("/hi-lo");
+    private bool IsRevealed => Availability.IsNewContentRevealed();
 
-    private bool IsPlayerPages => IsAt("/player") || new Uri(Nav.Uri).AbsolutePath.StartsWith("/player/", StringComparison.OrdinalIgnoreCase);
+    private bool IsHiLo => IsRevealed && IsAt("/hi-lo");
+
+    private bool IsPlayerPages => IsRevealed && IsAt("/player") || new Uri(Nav.Uri).AbsolutePath.StartsWith("/player/", StringComparison.OrdinalIgnoreCase);
 
     // Every other page, such as the changelog, shows the Classic links.
     private bool IsClassic => !IsHiLo && !IsPlayerPages;
